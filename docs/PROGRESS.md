@@ -52,3 +52,6 @@
 | P14.2 | 2026-12-06 | Wiring: metronome beats → reducer, pause when hidden, wake lock; fake metronome seam for e2e (window flag) |
 | P14.3 | 2026-12-06 | Keyboard: Space, arrows, PageUp/Down, ↑/↓ (Shift ±5), H, M, R, Esc; shortcuts dialog |
 | P14.4 | 2026-12-06 | Stop → practice log entry, tempo kept for the source, back to Practice; e2e (auto/manual/hidden/Esc + log) |
+| P15.1 | 2026-12-06 | Fretboard: pure geometry (frets 0–15, inlays, mirror, vertical) + SVG with roving-tabindex position buttons ("String 5, fret 3, C") |
+| P15.2 | 2026-12-06 | Notes page: click to toggle known, Quick select dialog (strings, fret range, naturals only, add/replace), Clear, note names, count |
+| P15.3 | 2026-12-06 | Note sets pick positions on the fretboard; session shows the answer fretboard (hidden/revealed, auto reveal at half time); reveal is a real button; e2e naturals on string 6 |

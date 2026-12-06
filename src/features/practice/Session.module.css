@@ -88,12 +88,8 @@
   border-radius: var(--radius-dialog);
 }
 
-button.current {
+.tappable {
   cursor: pointer;
-}
-
-button.current:hover {
-  background: var(--surface-2);
 }
 
 .name {

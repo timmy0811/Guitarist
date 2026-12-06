@@ -460,7 +460,9 @@ function CurrentItem({
             fluid
           />
         ) : canReveal ? (
-          <span className={styles.hiddenHint}>Tap or press R to show the diagram</span>
+          <Button variant="ghost" onClick={onReveal}>
+            Show diagram (R)
+          </Button>
         ) : null}
       </>
     ) : (
@@ -470,21 +472,22 @@ function CurrentItem({
         </span>
         <NoteAnswer item={item} showAnswer={showAnswer} />
         {!showAnswer && canReveal ? (
-          <span className={styles.hiddenHint}>Tap or press R to show the answer</span>
+          <Button variant="ghost" onClick={onReveal}>
+            Show answer (R)
+          </Button>
         ) : null}
       </>
     );
-  return canReveal ? (
-    <button
-      type="button"
-      className={styles.current}
-      onClick={onReveal}
-      aria-label={`${item.kind === 'chord' ? item.chord.title : item.prompt}. Show answer`}
+  // Tapping anywhere on the stage reveals (hands are busy); the button is the accessible way.
+  return (
+    <div
+      className={`${styles.current} ${canReveal ? styles.tappable : ''}`}
+      onClick={(e) => {
+        if (canReveal && !(e.target as HTMLElement).closest('button')) onReveal();
+      }}
     >
       {content}
-    </button>
-  ) : (
-    <div className={styles.current}>{content}</div>
+    </div>
   );
 }
 
