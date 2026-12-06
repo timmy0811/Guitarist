@@ -107,6 +107,13 @@ export function PracticeSettingsPanel({
           checked={settings.revealOnTap}
           onChange={(revealOnTap) => onChange({ revealOnTap })}
         />
+        {notes ? null : (
+          <Toggle
+            label="Show substitutes (from groups)"
+            checked={settings.substitutionMode}
+            onChange={(substitutionMode) => onChange({ substitutionMode })}
+          />
+        )}
         {notes ? (
           <Toggle
             label="Reveal answer automatically"

@@ -10,15 +10,16 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useWakeLock } from '@/app/wakeLock';
 import { BeatIndicator } from '@/audio/BeatIndicator';
 import { metronome } from '@/audio/metronome';
 import { usePauseWhenHidden } from '@/audio/usePauseWhenHidden';
 import { ChordDiagram } from '@/features/chords/ChordDiagram';
+import { defaultVoicing } from '@/features/chords/chordUtils';
 import { nowIso } from '@/model/ids';
-import type { PracticeSettings } from '@/model/types';
+import type { Chord, PracticeSettings } from '@/model/types';
 import type { PracticeItem } from '@/practice/items';
 import { randomSeed } from '@/practice/rng';
 import {
@@ -33,7 +34,7 @@ import {
 } from '@/practice/session';
 import { resolveSource, type ResolvedSource } from '@/practice/source';
 import { useActions, useStore } from '@/store';
-import { selectChordMap } from '@/store/selectors';
+import { selectChordMap, selectSubstitutes } from '@/store/selectors';
 import { chordLongName } from '@/theory/chordName';
 import { Button, Dialog, EmptyState, IconButton, PageHeader } from '@/ui';
 import { NoteAnswer } from '@/features/notes/NoteAnswer';
@@ -93,6 +94,17 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   const [soundOn, setSoundOn] = useState(settings.metronomeOn);
   const [hideDiagrams, setHideDiagrams] = useState(settings.hideCurrentDiagram);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const doc = useStore((s) => s.doc);
+  const library = useStore((s) => s.library);
+  /** Substitution mode (FR-PS-17): other members of the current chord's groups. */
+  const substitutesOf = useMemo(() => {
+    if (!settings.substitutionMode) return () => [];
+    const map = selectChordMap({ doc, library });
+    return (chordId: string) =>
+      selectSubstitutes({ doc }, chordId)
+        .map((id) => map.get(id))
+        .filter((c): c is Chord => !!c);
+  }, [settings.substitutionMode, doc, library]);
   const startedAt = useRef<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -306,6 +318,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
           <CurrentItem
             item={cur}
             compact
+            substitutes={cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
             showAnswer={showCurrent}
             canReveal={!showCurrent && settings.revealOnTap}
             onReveal={reveal}
@@ -347,6 +360,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
           ) : (
             <CurrentItem
               item={cur}
+              substitutes={cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
               showAnswer={showCurrent}
               canReveal={!showCurrent && settings.revealOnTap}
               onReveal={reveal}
@@ -469,12 +483,15 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
 
 function CurrentItem({
   item,
+  substitutes = [],
   compact = false,
   showAnswer,
   canReveal,
   onReveal,
 }: {
   item: PracticeItem;
+  /** Allowed alternatives from the chord's groups (substitution mode). */
+  substitutes?: Chord[];
   /** Smaller rendering next to a large "next" chord. */
   compact?: boolean;
   showAnswer: boolean;
@@ -502,6 +519,26 @@ function CurrentItem({
           <Button variant="ghost" onClick={onReveal}>
             Show diagram (R)
           </Button>
+        ) : null}
+        {substitutes.length ? (
+          <div className={styles.substitutes} data-testid="substitutes">
+            <span>Or: {substitutes.map((c) => c.title).join(' · ')}</span>
+            {showAnswer && !compact ? (
+              <span className={styles.substituteDiagrams}>
+                {substitutes.map((c) => (
+                  <ChordDiagram
+                    key={c.id}
+                    decorative
+                    voicing={defaultVoicing(c)}
+                    root={c.root}
+                    tuning={c.tuning}
+                    title={c.title}
+                    size="sm"
+                  />
+                ))}
+              </span>
+            ) : null}
+          </div>
         ) : null}
       </>
     ) : (

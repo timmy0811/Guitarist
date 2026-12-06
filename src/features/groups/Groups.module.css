@@ -63,3 +63,16 @@
   flex-wrap: wrap;
   gap: var(--sp-1);
 }
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.suggestions p {
+  margin: 0;
+}

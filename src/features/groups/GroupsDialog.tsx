@@ -4,7 +4,9 @@ import { ChordPicker } from '@/features/chords/ChordPicker';
 import type { ChordGroup } from '@/model/types';
 import { useActions, useStore } from '@/store';
 import { selectChordMap } from '@/store/selectors';
-import { Button, Chip, Dialog, EmptyState, IconButton, TextInput, useToast } from '@/ui';
+import { SUGGESTED_GROUPS } from '@/data/library';
+import { Button, Chip, Dialog, EmptyState, IconButton, TextInput, Toggle, useToast } from '@/ui';
+import { groupSuggestions } from './suggestions';
 import styles from './Groups.module.css';
 
 const icon = { size: 16, strokeWidth: 1.75 };
@@ -23,6 +25,12 @@ export function GroupsDialog({ open, onClose }: { open: boolean; onClose: () => 
   const toast = useToast();
   const title = useChordTitle();
   const [editing, setEditing] = useState<ChordGroup | 'new' | null>(null);
+  const myChords = useStore((s) => s.doc.myChords);
+  const [includeAll, setIncludeAll] = useState(false);
+  const suggestions = useMemo(
+    () => groupSuggestions(SUGGESTED_GROUPS, new Set(myChords.map((e) => e.chordId)), groups),
+    [myChords, groups],
+  );
 
   return (
     <>
@@ -71,6 +79,41 @@ export function GroupsDialog({ open, onClose }: { open: boolean; onClose: () => 
             ))}
           </ul>
         )}
+        {suggestions.length ? (
+          <section className={styles.suggestions} aria-labelledby="suggested-groups">
+            <h3 id="suggested-groups">Suggested groups</h3>
+            <p className="muted">Common substitutions with at least two of your chords.</p>
+            <Toggle
+              label="Include chords not in My Chords"
+              checked={includeAll}
+              onChange={setIncludeAll}
+            />
+            <ul className={styles.groupList}>
+              {suggestions.map((sg) => {
+                const ids = includeAll ? sg.chordIds : sg.mineIds;
+                return (
+                  <li key={sg.id} className={styles.groupItem}>
+                    <div className={styles.groupText}>
+                      <strong>{sg.name}</strong>
+                      <span className={styles.groupMembers}>{ids.map(title).join(' · ')}</span>
+                    </div>
+                    <Button
+                      size="sm"
+                      icon={<Plus {...icon} />}
+                      aria-label={`Add ${sg.name}`}
+                      onClick={() => {
+                        actions.createGroup({ name: sg.name, chordIds: ids });
+                        toast({ message: `${sg.name} added.` });
+                      }}
+                    >
+                      Add
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
       </Dialog>
       {editing !== null ? (
         <GroupEditDialog

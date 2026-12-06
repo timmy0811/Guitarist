@@ -269,3 +269,19 @@
     padding: 0 var(--sp-2);
   }
 }
+
+.substitutes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+
+.substituteDiagrams {
+  display: flex;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
