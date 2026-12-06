@@ -16,3 +16,9 @@
 | P3.4 | 2026-12-06 | IndexedDB adapter (unreadable data kept as backup), 300 ms autosave + flush on hide, hydration on startup; e2e reload test (temporary button on Songs) |
 | P4.1 | 2026-12-06 | Data file adapter (File System Access API), handle + sync state stored per device |
 | P4.2 | 2026-12-06 | Sync controller: pure decideSync + serialised checks (focus/visible/30 s/1 s after change), conflict detection, offline retry; tested with in-memory adapter |
+| P4.3 | 2026-12-06 | Settings → Data (create/open/disconnect, last saved), reconnect bar, conflict dialog, sidebar status. **Manual two-profile NAS test still to be done by the user** (see checklist below) |
+| P4.4 | 2026-12-06 | Export/import (Replace/Merge, newer entry wins), reset with typed confirmation; merge unit tests; e2e export → reset → import |
+
+## Manual checks pending
+
+- **P4.3 data file:** two Chromium profiles pointing at the same file on a shared folder: (1) change in A appears in B after focusing B; (2) edits in both before sync → conflict dialog; (3) unplug the share → "Not saved to file", plug in → recovers.

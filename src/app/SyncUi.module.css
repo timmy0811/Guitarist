@@ -1,0 +1,19 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-8);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 899px) {
+  .banner {
+    padding: var(--sp-2) var(--sp-4);
+  }
+}
+
+.status {
+  display: block;
+}

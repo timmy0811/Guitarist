@@ -17,3 +17,4 @@ export { Chip } from './Chip';
 export { Tooltip } from './Tooltip';
 export { PageHeader } from './PageHeader';
 export { cx } from './cx';
+export { formatRelative } from './relativeTime';

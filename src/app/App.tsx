@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router';
 import { startAutosave } from '@/persistence/autosave';
 import { hydrateFromIdb } from '@/persistence/bootstrap';
+import { syncController } from '@/persistence/sync';
 import { useStore } from '@/store';
 import { ToastRegion, useToastStore } from '@/ui';
 import { createAppRouter } from './router';
@@ -18,6 +19,7 @@ function startPersistence() {
     startAutosave(() =>
       useToastStore.getState().show({ message: "Couldn't save changes on this device." }),
     );
+    void syncController.init();
   });
 }
 

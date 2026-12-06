@@ -42,6 +42,8 @@ export interface StoreActions {
   replaceDocument: (doc: AppDocument, opts?: { dirty?: boolean }) => void;
   setLibrary: (chords: Chord[]) => void;
   markClean: () => void;
+  /** Applies an imported or merged document as a user change (bumps the revision, undoable). */
+  applyImportedDocument: (doc: AppDocument) => void;
   undo: () => void;
   resetAll: () => void;
 
@@ -133,6 +135,7 @@ export const useStore = create<StoreState>((set, get) => {
       set({ doc, dirty: opts?.dirty ?? false, hydrated: true, undoSnapshot: null }),
     setLibrary: (library) => set({ library }),
     markClean: () => set({ dirty: false }),
+    applyImportedDocument: (doc) => commit(() => ({ ...doc }), 'Import'),
     undo: () => {
       const snap = get().undoSnapshot;
       if (!snap) return;
