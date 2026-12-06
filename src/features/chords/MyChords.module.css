@@ -1,0 +1,195 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-4);
+  align-items: center;
+  margin-bottom: var(--sp-4);
+}
+
+.gridWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.grid {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.grid th,
+.grid td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: var(--sp-2);
+  vertical-align: top;
+}
+
+.grid tr:last-child td,
+.grid tr:last-child th {
+  border-bottom: none;
+}
+
+.grid th:last-child,
+.grid td:last-child {
+  border-right: none;
+}
+
+.colHead {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+  background: var(--surface-2);
+  min-width: 92px;
+}
+
+.rowHead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  font-weight: 600;
+  text-align: center;
+  vertical-align: middle !important;
+  width: 48px;
+  min-width: 48px;
+}
+
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface-2);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.compact {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.compactRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.compactRow:last-child {
+  border-bottom: none;
+}
+
+.compactRoot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+}
+
+.compactChords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  min-height: 40px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-1) var(--sp-2) var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+  min-width: 80px;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  background: var(--surface-2);
+}
+
+.tileTitle {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
+.related {
+  border-color: var(--accent);
+}
+
+.groupMarks {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 0;
+}
+
+.groupMark {
+  font-size: 11px;
+  line-height: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  white-space: nowrap;
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 480px) {
+  .choice {
+    grid-template-columns: 1fr;
+  }
+}
+
+.choiceButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.choiceButton:hover {
+  background: var(--surface-2);
+}
+
+.choiceButton strong {
+  font-weight: 600;
+}
+
+.choiceButton span {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}

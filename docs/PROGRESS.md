@@ -30,3 +30,7 @@
 | P7.1 | 2026-12-06 | Library page: filters (root chips, type, beginner-first, search), Library + My creations, add/duplicate/edit/delete (lists affected items); filter unit tests + e2e |
 | P8.1 | 2026-12-06 | Editor reducer (title→root/type suggestion, dots, headers, fingers, barres with string coverage, auto base fret, shortcuts) with tests |
 | P8.2 | 2026-12-06 | Editor page: interactive diagram, title/root/type/base fret, per-string rows with shortcuts, barres, preview, save → toast with Add to My Chords; library chords always copied; e2e D7sus4 |
+| P9.1 | 2026-12-06 | My Chords grid view (rows from E, type columns, stacked cells, horizontal scroll in container) |
+| P9.2 | 2026-12-06 | Compact view |
+| P9.3 | 2026-12-06 | Toolbar (Grid/Compact, hide rows/columns, persisted), Add chord dialog, reusable multi-select ChordPicker |
+| P9.4 | 2026-12-06 | Chord detail (diagram, text, groups/substitutes, edit or duplicate, add to group/set, add/remove My Chords, unknown-id placeholder); e2e |

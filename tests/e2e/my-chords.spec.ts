@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+
+test('grid and compact views of My Chords', async ({ page }) => {
+  await page.goto('/#/chords');
+  await expect(page.getByText('No chords yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Add chord' }).first().click();
+  await page.getByRole('button', { name: /From library/ }).click();
+  const picker = page.getByRole('dialog', { name: 'Add chords to My Chords' });
+  for (const name of ['C', 'Cmaj7', 'Am', 'Em']) {
+    await picker.getByRole('region', { name: 'Library' }).getByRole('button', { name, exact: true }).click();
+  }
+  await picker.getByRole('button', { name: 'Add 4 chords' }).click();
+
+  const grid = page.getByRole('table', { name: 'My Chords by root and type' });
+  await expect(grid.getByRole('rowheader')).toHaveText(['E', 'A', 'C']);
+  await expect(grid.getByRole('columnheader')).toHaveText(['Root', 'Major', 'm', 'maj7']);
+  const rowC = grid.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'C' }) });
+  await expect(rowC.getByRole('cell').nth(0).getByRole('link')).toHaveAccessibleName(/^C:/);
+  await expect(rowC.getByRole('cell').nth(2).getByRole('link')).toHaveAccessibleName(/^Cmaj7:/);
+
+  await page.getByRole('switch', { name: 'Hide empty rows' }).click();
+  await expect(grid.getByRole('rowheader')).toHaveCount(12);
+  await page.getByRole('switch', { name: 'Hide empty rows' }).click();
+  await page.getByRole('switch', { name: 'Hide empty columns' }).click();
+  await expect(grid.getByRole('columnheader')).toHaveCount(17);
+  await page.getByRole('switch', { name: 'Hide empty columns' }).click();
+
+  await page.getByRole('radio', { name: 'Compact' }).click();
+  const compact = page.getByRole('list', { name: 'My Chords by root' });
+  await expect(compact.getByRole('listitem')).toHaveCount(3);
+  await expect(compact.getByRole('listitem', { name: 'C' }).getByRole('link')).toHaveCount(2);
+  await expect(compact.getByRole('link')).toHaveCount(4);
+
+  // View settings persist
+  await page.waitForTimeout(400);
+  await page.reload();
+  await expect(page.getByRole('list', { name: 'My Chords by root' })).toBeVisible();
+});
+
+test('chord detail shows info and removes from My Chords', async ({ page }) => {
+  await page.goto('/#/chords/lib%3AC-maj');
+  await expect(page.getByRole('heading', { name: 'C', level: 1 })).toBeVisible();
+  await expect(page.getByText('x 3 2 0 1 0')).toBeVisible();
+  await page.getByRole('button', { name: 'Add to My Chords' }).click();
+  await page.getByRole('button', { name: 'Remove from My Chords' }).click();
+  await expect(page.getByRole('button', { name: 'Add to My Chords' })).toBeVisible();
+});

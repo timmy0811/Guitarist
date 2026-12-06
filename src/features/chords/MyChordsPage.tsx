@@ -1,10 +1,247 @@
-import { EmptyState, PageHeader } from '@/ui';
+import { Plus } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router';
+import type { Chord } from '@/model/types';
+import { useActions, useStore } from '@/store';
+import { buildChordGrid, compareChords, selectMyChords } from '@/store/selectors';
+import { chordLongName } from '@/theory/chordName';
+import { chordTypeInfo } from '@/theory/chordTypes';
+import { formatPitchClass } from '@/theory/notes';
+import { voicingToText } from '@/theory/voicing';
+import { Button, Dialog, EmptyState, PageHeader, SegmentedControl, Toggle, cx } from '@/ui';
+import { ChordDiagram } from './ChordDiagram';
+import { ChordPicker } from './ChordPicker';
+import { defaultVoicing } from './chordUtils';
+import styles from './MyChords.module.css';
 
 export function MyChordsPage() {
+  const doc = useStore((s) => s.doc);
+  const library = useStore((s) => s.library);
+  const view = doc.settings.myChordsView;
+  const actions = useActions();
+  const navigate = useNavigate();
+  const [addOpen, setAddOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const chords = useMemo(() => selectMyChords({ doc, library }), [doc, library]);
+  const voicingFor = useMemo(
+    () => new Map(doc.myChords.map((e) => [e.chordId, e.voicingId])),
+    [doc.myChords],
+  );
+  const inMyChords = useMemo(() => new Set(doc.myChords.map((e) => e.chordId)), [doc.myChords]);
+
+  const addButton = (
+    <Button
+      variant="primary"
+      icon={<Plus size={16} strokeWidth={1.75} />}
+      onClick={() => setAddOpen(true)}
+    >
+      Add chord
+    </Button>
+  );
+
+  const renderTile = (c: Chord) => (
+    <ChordTile key={c.id} chord={c} voicingId={voicingFor.get(c.id)} />
+  );
+
   return (
     <>
-      <PageHeader title="My Chords" />
-      <EmptyState message="Nothing here yet." />
+      <PageHeader title="My Chords" actions={addButton} />
+      {chords.length === 0 ? (
+        <EmptyState
+          message="No chords yet."
+          action={<Button onClick={() => setAddOpen(true)}>Add chord</Button>}
+        />
+      ) : (
+        <>
+          <div className={styles.toolbar}>
+            <SegmentedControl
+              label="View"
+              hideLabel
+              value={view.mode}
+              onChange={(mode) => actions.updateMyChordsView({ mode })}
+              options={[
+                { value: 'grid', label: 'Grid' },
+                { value: 'compact', label: 'Compact' },
+              ]}
+            />
+            <Toggle
+              label="Hide empty rows"
+              checked={view.hideEmptyRows}
+              onChange={(hideEmptyRows) => actions.updateMyChordsView({ hideEmptyRows })}
+            />
+            {view.mode === 'grid' ? (
+              <Toggle
+                label="Hide empty columns"
+                checked={view.hideEmptyColumns}
+                onChange={(hideEmptyColumns) => actions.updateMyChordsView({ hideEmptyColumns })}
+              />
+            ) : null}
+          </div>
+          {view.mode === 'grid' ? (
+            <GridView
+              chords={chords}
+              hideEmptyRows={view.hideEmptyRows}
+              hideEmptyColumns={view.hideEmptyColumns}
+              renderTile={renderTile}
+            />
+          ) : (
+            <CompactView
+              chords={chords}
+              hideEmptyRows={view.hideEmptyRows}
+              renderTile={renderTile}
+            />
+          )}
+        </>
+      )}
+
+      <Dialog open={addOpen} onClose={() => setAddOpen(false)} title="Add chord">
+        <div className={styles.choice}>
+          <button
+            type="button"
+            className={styles.choiceButton}
+            onClick={() => {
+              setAddOpen(false);
+              setPickerOpen(true);
+            }}
+          >
+            <strong>From library</strong>
+            <span>Pick one or more chords.</span>
+          </button>
+          <button
+            type="button"
+            className={styles.choiceButton}
+            onClick={() => navigate('/editor/new')}
+          >
+            <strong>Create new</strong>
+            <span>Draw your own chord diagram.</span>
+          </button>
+        </div>
+      </Dialog>
+      <ChordPicker
+        open={pickerOpen}
+        title="Add chords to My Chords"
+        excludeIds={inMyChords}
+        onClose={() => setPickerOpen(false)}
+        onConfirm={(ids) => {
+          actions.addToMyChords(ids);
+          setPickerOpen(false);
+        }}
+      />
     </>
+  );
+}
+
+export function ChordTile({
+  chord,
+  voicingId,
+  marks,
+  related,
+  onHover,
+}: {
+  chord: Chord;
+  voicingId?: string;
+  marks?: ReactNode;
+  related?: boolean;
+  onHover?: (hovering: boolean) => void;
+}) {
+  const v = defaultVoicing(chord, voicingId);
+  return (
+    <Link
+      to={`/chords/${encodeURIComponent(chord.id)}`}
+      className={cx(styles.tile, related && styles.related)}
+      aria-label={`${chord.title}: ${voicingToText(v)}`}
+      onMouseEnter={() => onHover?.(true)}
+      onMouseLeave={() => onHover?.(false)}
+      onFocus={() => onHover?.(true)}
+      onBlur={() => onHover?.(false)}
+    >
+      <ChordDiagram voicing={v} label={chordLongName(chord.root, chord.type)} size="sm" />
+      <span className={styles.tileTitle}>{chord.title}</span>
+      {marks}
+    </Link>
+  );
+}
+
+function GridView({
+  chords,
+  hideEmptyRows,
+  hideEmptyColumns,
+  renderTile,
+}: {
+  chords: Chord[];
+  hideEmptyRows: boolean;
+  hideEmptyColumns: boolean;
+  renderTile: (c: Chord) => ReactNode;
+}) {
+  const grid = useMemo(
+    () => buildChordGrid(chords, { hideEmptyRows, hideEmptyColumns }),
+    [chords, hideEmptyRows, hideEmptyColumns],
+  );
+  return (
+    <div className={styles.gridWrap}>
+      <table className={styles.grid} aria-label="My Chords by root and type">
+        <thead>
+          <tr>
+            <th className={styles.corner} scope="col">
+              <span className="visually-hidden">Root</span>
+            </th>
+            {grid.columns.map((t) => (
+              <th key={t} className={styles.colHead} scope="col">
+                {chordTypeInfo(t).columnLabel}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {grid.rows.map((row) => (
+            <tr key={row.root}>
+              <th className={styles.rowHead} scope="row">
+                {formatPitchClass(row.root)}
+              </th>
+              {row.cells.map((cell, i) => (
+                <td key={grid.columns[i]}>
+                  <div className={styles.cell}>{cell.map(renderTile)}</div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function CompactView({
+  chords,
+  hideEmptyRows,
+  renderTile,
+}: {
+  chords: Chord[];
+  hideEmptyRows: boolean;
+  renderTile: (c: Chord) => ReactNode;
+}) {
+  const grid = useMemo(
+    () => buildChordGrid(chords, { hideEmptyRows, hideEmptyColumns: true }),
+    [chords, hideEmptyRows],
+  );
+  return (
+    <div className={styles.compact} role="list" aria-label="My Chords by root">
+      {grid.rows.map((row) => (
+        <div
+          key={row.root}
+          className={styles.compactRow}
+          role="listitem"
+          aria-label={formatPitchClass(row.root)}
+        >
+          <div className={styles.compactRoot} aria-hidden="true">
+            {formatPitchClass(row.root)}
+          </div>
+          <div className={styles.compactChords}>
+            {row.cells.flat().sort(compareChords).map(renderTile)}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

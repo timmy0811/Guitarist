@@ -36,6 +36,12 @@ test('create D7sus4 and add it to My Chords', async ({ page }) => {
   await expect(own.getByRole('link', { name: 'D7sus4: x x 0 2 1 3' })).toBeVisible();
   await toast.getByRole('button', { name: 'Add to My Chords' }).click();
   await expect(own.getByText('In My Chords')).toBeVisible();
+
+  await page.getByRole('link', { name: 'My Chords' }).click();
+  const grid = page.getByRole('table', { name: 'My Chords by root and type' });
+  await expect(grid.getByRole('rowheader')).toHaveText(['D']);
+  await expect(grid.getByRole('columnheader')).toHaveText(['Root', '7sus4']);
+  await expect(grid.getByRole('cell').getByRole('link')).toHaveAccessibleName('D7sus4: x x 0 2 1 3');
 });
 
 test('title is required', async ({ page }) => {
