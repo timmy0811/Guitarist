@@ -1,4 +1,14 @@
-import { Copy, Music2, Pencil, Play, Plus, RotateCcw, Settings2, Trash2 } from 'lucide-react';
+import {
+  Copy,
+  History,
+  Music2,
+  Pencil,
+  Play,
+  Plus,
+  RotateCcw,
+  Settings2,
+  Trash2,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { PracticeSet } from '@/model/types';
@@ -166,6 +176,44 @@ export function PracticePage() {
             noteCount,
           )}
           {noteSets.map(setRow)}
+        </ul>
+      </section>
+
+      <section className={styles.section} aria-labelledby="practice-more">
+        <div className={styles.sectionHead}>
+          <h2 id="practice-more">Exercises and history</h2>
+        </div>
+        <ul className={styles.list}>
+          <li className={styles.row}>
+            <IconButton
+              aria-label="Open One-minute changes"
+              icon={<Play {...icon} />}
+              onClick={() => navigate('/practice/one-minute')}
+            />
+            <div className={styles.rowText}>
+              <span className={styles.rowTitle}>One-minute changes</span>
+              <span className={styles.rowMeta}>
+                {doc.oneMinuteResults.length
+                  ? plural(doc.oneMinuteResults.length, 'result')
+                  : 'Change between two chords for one minute'}
+              </span>
+            </div>
+          </li>
+          <li className={styles.row}>
+            <IconButton
+              aria-label="Open Practice log"
+              icon={<History {...icon} />}
+              onClick={() => navigate('/practice/log')}
+            />
+            <div className={styles.rowText}>
+              <span className={styles.rowTitle}>Practice log</span>
+              <span className={styles.rowMeta}>
+                {doc.practiceLog.length
+                  ? plural(doc.practiceLog.length, 'session')
+                  : 'No sessions yet'}
+              </span>
+            </div>
+          </li>
         </ul>
       </section>
 

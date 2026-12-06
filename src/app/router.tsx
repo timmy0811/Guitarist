@@ -10,6 +10,8 @@ import { SessionPage } from '@/features/practice/SessionPage';
 import { SetEditorPage } from '@/features/practice/SetEditorPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { SongsPage } from '@/features/songs/SongsPage';
+import { OneMinutePage } from '@/features/stats/OneMinutePage';
+import { PracticeLogPage } from '@/features/stats/PracticeLogPage';
 import { RootLayout } from './RootLayout';
 
 const DevGallery = import.meta.env.DEV ? lazy(() => import('@/dev/DevGalleryPage')) : null;
@@ -40,6 +42,8 @@ export const routes: RouteObject[] = [
       { path: '/practice', element: <PracticePage /> },
       { path: '/practice/sets/:setId', element: <SetEditorPage /> },
       { path: '/practice/session', element: <SessionPage /> },
+      { path: '/practice/one-minute', element: <OneMinutePage /> },
+      { path: '/practice/log', element: <PracticeLogPage /> },
       { path: '/notes', element: <NotesPage /> },
       { path: '/songs', element: <SongsPage /> },
       { path: '/settings', element: <SettingsPage /> },

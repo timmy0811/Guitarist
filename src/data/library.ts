@@ -29,4 +29,16 @@ export const SUGGESTED_GROUPS: SuggestedGroup[] = import.meta.env.DEV
   ? z.array(SuggestedGroupSchema).parse(rawGroups)
   : (rawGroups as SuggestedGroup[]);
 
+/** JustinGuitar Grade 1 starter pack offered on first start (FR-GEN-08), in course order. */
+export const STARTER_CHORD_IDS: readonly string[] = [
+  'lib:D-maj',
+  'lib:A-maj',
+  'lib:E-maj',
+  'lib:E-min',
+  'lib:A-min',
+  'lib:D-min',
+  'lib:C-maj',
+  'lib:G-maj',
+];
+
 export { rawChords, rawGroups, SuggestedGroupSchema };

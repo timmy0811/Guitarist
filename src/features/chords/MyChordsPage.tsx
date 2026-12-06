@@ -10,6 +10,7 @@ import { formatPitchClass } from '@/theory/notes';
 import { voicingToText } from '@/theory/voicing';
 import { Button, Dialog, EmptyState, PageHeader, SegmentedControl, Toggle, cx } from '@/ui';
 import { ChordDiagram } from './ChordDiagram';
+import { STARTER_CHORD_IDS } from '@/data/library';
 import { GroupsDialog } from '@/features/groups/GroupsDialog';
 import { StatusBadge } from '@/features/status/StatusBadge';
 import { StatusFilter } from '@/features/status/StatusFilter';
@@ -103,8 +104,15 @@ export function MyChordsPage() {
       <PageHeader title="My Chords" actions={addButton} />
       {allChords.length === 0 ? (
         <EmptyState
-          message="No chords yet."
-          action={<Button onClick={() => setAddOpen(true)}>Add chord</Button>}
+          message="No chords yet. Start with the eight beginner chords (E, Em, A, Am, D, Dm, C, G) or pick your own."
+          action={
+            <span className={styles.emptyActions}>
+              <Button onClick={() => actions.addToMyChords([...STARTER_CHORD_IDS])}>
+                Add beginner chords
+              </Button>
+              <Button onClick={() => setAddOpen(true)}>Add chord</Button>
+            </span>
+          }
         />
       ) : (
         <>

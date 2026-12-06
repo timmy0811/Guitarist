@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { parseChordTitle } from '@/theory/parseTitle';
 import { fretSpan, voicingMatchesChord, voicingToText } from '@/theory/voicing';
-import { rawChords, rawGroups, SuggestedGroupSchema, validateLibrary } from './library';
+import {
+  rawChords,
+  rawGroups,
+  STARTER_CHORD_IDS,
+  SuggestedGroupSchema,
+  validateLibrary,
+} from './library';
 
 const chords = validateLibrary(rawChords);
 
@@ -105,6 +111,13 @@ describe('library chords', () => {
       .sort((a, b) => (a.beginnerOrder ?? 0) - (b.beginnerOrder ?? 0))
       .map((c) => c.title);
     expect(beginner.slice(0, 8)).toEqual(['D', 'A', 'E', 'Em', 'Am', 'Dm', 'C', 'G']);
+  });
+});
+
+describe('starter pack', () => {
+  it('contains the eight Grade 1 chords from the library', () => {
+    const titles = STARTER_CHORD_IDS.map((id) => chords.find((c) => c.id === id)?.title);
+    expect(titles.sort()).toEqual(['A', 'Am', 'C', 'D', 'Dm', 'E', 'Em', 'G']);
   });
 });
 

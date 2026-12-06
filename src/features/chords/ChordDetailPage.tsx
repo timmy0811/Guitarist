@@ -12,7 +12,16 @@ import {
 } from '@/store/selectors';
 import { chordLongName } from '@/theory/chordName';
 import { voicingToText } from '@/theory/voicing';
-import { Button, Dialog, EmptyState, PageHeader, SegmentedControl, useToast } from '@/ui';
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  PageHeader,
+  SegmentedControl,
+  formatRelative,
+  useToast,
+} from '@/ui';
+import { chordStats } from '@/features/stats/stats';
 import { STATUSES, STATUS_LABEL } from '@/features/status/status';
 import { ChordDiagram } from './ChordDiagram';
 import styles from './ChordDetail.module.css';
@@ -77,6 +86,7 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
   const [shownId, setShownId] = useState(pinned.id);
   const v = chord.voicings.find((x) => x.id === shownId) ?? pinned;
   const multi = chord.voicings.length > 1;
+  const stats = useMemo(() => chordStats(doc.practiceLog, chord.id), [doc.practiceLog, chord.id]);
   const longName = chordLongName(chord.root, chord.type);
 
   return (
@@ -131,6 +141,16 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
             <dd className={styles.mono}>{voicingToText(v)}</dd>
             <dt>Source</dt>
             <dd>{chord.source === 'library' ? 'Library' : 'My creation'}</dd>
+            {inMine || stats.timesPracticed ? (
+              <>
+                <dt>Practiced</dt>
+                <dd data-testid="chord-stats">
+                  {stats.timesPracticed === 0
+                    ? 'Not yet'
+                    : `${stats.timesPracticed} ${stats.timesPracticed === 1 ? 'session' : 'sessions'} · last ${formatRelative(stats.lastPracticed!)} · up to ${stats.highestBpm} BPM`}
+                </dd>
+              </>
+            ) : null}
             {groups.length ? (
               <>
                 <dt>Can be replaced by</dt>

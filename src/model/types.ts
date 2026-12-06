@@ -170,6 +170,10 @@ export interface PracticeLogEntry {
   bpm: number;
   changes: number;
   rating?: 1 | 2 | 3;
+  /** Chords shown in the session (for per-chord stats, FR-ST-02). */
+  chordIds?: string[];
+  /** Set title at the time (sets can be deleted later). */
+  title?: string;
 }
 
 export interface OneMinuteResult {

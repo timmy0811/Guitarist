@@ -48,6 +48,25 @@
   color: var(--text);
 }
 
+.search {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: var(--sp-3);
+}
+
+.kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 11px;
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+
 .active,
 .active:hover {
   background: var(--accent-soft);
@@ -104,6 +123,7 @@
 
   .brand,
   .footer,
+  .search,
   .longLabel {
     display: none;
   }

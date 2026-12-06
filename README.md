@@ -7,6 +7,12 @@ A practice companion for beginner guitarists: keep track of your chords, look up
 - Progress and open manual checks: `docs/PROGRESS.md`
 - Decisions and deviations: `docs/NOTES.md`
 
+## Keyboard shortcuts
+
+- `/` – search chords (anywhere outside a practice session)
+- In a session: `Space` start/pause (manual mode: next), `←` `→` previous/next, `↑` `↓` tempo (Shift ±5), `H` hide diagrams, `M` metronome sound, `R` reveal, `F` full screen, `Esc` stop
+- One-minute changes: `Space` counts a change
+
 ## Requirements
 
 - Node.js 22 or newer, npm 10 or newer

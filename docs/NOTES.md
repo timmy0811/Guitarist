@@ -29,3 +29,14 @@ The plan's `Barre { fromString, toString }` uses `toString`, which shadows `Obje
 - Dark theme changed to a blue-tinted palette based on Catppuccin Mocha (bg `#181825`, surface `#1e1e2e`, accent `#89b4fa`). axe contrast checks pass.
 - Session layout: when "show next" is on in a chord session, the next chord is the main element (large name + diagram in the centre) and the current chord is shown smaller on the left ("Now"). Note sessions keep the old layout because the current prompt is what must be answered.
 - The user plans a later UI finishing pass.
+
+## Version 2 (2026-12-06)
+
+- **Count-in** existed in the settings and the session reducer since V1 but was never passed to the session config; P22 wires it. The default stays on, so existing sets now start with one bar of count-in (switch it off per set).
+- **Per-chord stats (FR-ST-02)** need to know which chords a session showed. V1 log entries don't have that, so `PracticeLogEntry.chordIds` (and `title`) are new optional fields; stats start counting with V2 sessions.
+- **Session summary (FR-PV-08)**: duration, changes, tempo and an optional Hard/OK/Good rating. "Update chord status" from the summary is not implemented; the status is set on the chord detail page or with a right-click on a My Chords tile.
+- **Tile context menu (FR-MC-07)** is a small dialog opened by right-click or the context-menu key, not a floating menu – simpler and fully keyboard accessible.
+- **Global search** is a sidebar button plus `/`. On narrow screens (bottom bar) there is no search button yet – to be revisited with the phone layout.
+- **Root highlight** draws root dots as squares (and the open-string marker as a square) in the accent colour, so it does not rely on colour alone. Default on.
+- **Guitar sound** is synthesised (Karplus-Strong, D7 option B); no samples.
+- Tag `v2.0.0` is held back together with `v1.0.0` until the manual checks listed in `docs/PROGRESS.md` are done.

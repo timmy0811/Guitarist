@@ -120,6 +120,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         .filter((c): c is Chord => !!c);
   }, [settings.substitutionMode, doc, library]);
   const startedAt = useRef<string | null>(null);
+  const practicedChords = useRef(new Set<string>());
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -210,6 +211,8 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         bpm: s.bpm,
         changes: s.changes,
         ...(summaryRating === 'none' ? {} : { rating: Number(summaryRating) as 1 | 2 | 3 }),
+        ...(practicedChords.current.size ? { chordIds: [...practicedChords.current] } : {}),
+        title: resolved.title,
       });
       rememberLastPractice(source);
     }
@@ -275,6 +278,8 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   });
 
   const cur = items[currentIndex(state) ?? 0]!;
+  // Chords actually shown while practicing (FR-ST-02 stats).
+  if (state.status === 'running' && cur.kind === 'chord') practicedChords.current.add(cur.chord.id);
   const nxtIndex = nextIndex(state);
   const nxt = nxtIndex === undefined ? undefined : items[nxtIndex];
   const isNotes = resolved.kind === 'notes';

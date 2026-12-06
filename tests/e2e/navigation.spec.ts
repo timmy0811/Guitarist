@@ -25,6 +25,8 @@ test('keyboard navigation reaches the tabs', async ({ page }) => {
   await page.goto('/#/chords');
   await expect(page.getByRole('link', { name: 'My Chords' })).toBeVisible();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Search' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Library' })).toBeFocused();
   await page.keyboard.press('Enter');

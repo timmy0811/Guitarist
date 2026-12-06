@@ -242,6 +242,8 @@ export const AppDocumentSchema: z.ZodType<AppDocument> = z.object({
       bpm: z.number(),
       changes: z.number().int().min(0),
       rating: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+      chordIds: z.array(z.string()).optional(),
+      title: z.string().optional(),
     }),
   ),
   oneMinuteResults: z.array(
