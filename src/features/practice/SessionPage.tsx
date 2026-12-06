@@ -52,7 +52,7 @@ export function SessionPage() {
   if (!resolved || resolved.items.length === 0) {
     return (
       <div style={{ padding: 'var(--sp-6) var(--sp-8)' }}>
-        <PageHeader title="Practice" />
+        <PageHeader title="Practice" back="/practice" />
         <EmptyState
           message={
             resolved

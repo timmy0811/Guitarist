@@ -19,7 +19,24 @@ test('add a song with 3 chords, open link, delete', async ({ page }) => {
   await expect(link).toHaveAttribute('href', 'https://tabs.example.com/wonderwall');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(page.getByRole('cell', { name: 'Em · G · D' })).toBeVisible();
+  // Nothing is in My Chords yet, so all three are marked as not learned.
+  await expect(
+    page.getByRole('cell', { name: 'Em (not learned) G (not learned) D (not learned)' }),
+  ).toBeVisible();
+
+  // Edit: rename the song.
+  await page.getByRole('button', { name: 'Edit Wonderwall' }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit song' });
+  await expect(edit.getByLabel('Title')).toHaveValue('Wonderwall');
+  await edit.getByLabel('Title').fill('Wonderwall (Oasis)');
+  await edit.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('link', { name: /^Wonderwall \(Oasis\)/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit Wonderwall (Oasis)' }).click();
+  await page.getByRole('dialog', { name: 'Edit song' }).getByLabel('Title').fill('Wonderwall');
+  await page
+    .getByRole('dialog', { name: 'Edit song' })
+    .getByRole('button', { name: 'Save' })
+    .click();
 
   await page.waitForTimeout(400);
   await page.reload();

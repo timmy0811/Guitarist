@@ -1,7 +1,7 @@
 import { Plus, Users } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import type { Chord } from '@/model/types';
+import type { Chord, LearningStatus } from '@/model/types';
 import { useActions, useStore } from '@/store';
 import { buildChordGrid, compareChords, selectMyChords } from '@/store/selectors';
 import { chordLongName } from '@/theory/chordName';
@@ -11,6 +11,9 @@ import { voicingToText } from '@/theory/voicing';
 import { Button, Dialog, EmptyState, PageHeader, SegmentedControl, Toggle, cx } from '@/ui';
 import { ChordDiagram } from './ChordDiagram';
 import { GroupsDialog } from '@/features/groups/GroupsDialog';
+import { StatusBadge } from '@/features/status/StatusBadge';
+import { StatusFilter } from '@/features/status/StatusFilter';
+import { STATUSES, STATUS_LABEL, passesStatusFilter } from '@/features/status/status';
 import { ChordPicker } from './ChordPicker';
 import { defaultVoicing } from './chordUtils';
 import styles from './MyChords.module.css';
@@ -25,6 +28,7 @@ export function MyChordsPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [statusFor, setStatusFor] = useState<Chord | null>(null);
 
   // Group markers (P10.2): numbered by group order; hover/focus highlights other members.
   const groupsByChord = useMemo(() => {
@@ -43,10 +47,18 @@ export function MyChordsPage() {
     return ids;
   }, [hovered, doc.groups]);
 
-  const chords = useMemo(() => selectMyChords({ doc, library }), [doc, library]);
+  const allChords = useMemo(() => selectMyChords({ doc, library }), [doc, library]);
   const voicingFor = useMemo(
     () => new Map(doc.myChords.map((e) => [e.chordId, e.voicingId])),
     [doc.myChords],
+  );
+  const statusOf = useMemo(
+    () => new Map(doc.myChords.map((e) => [e.chordId, e.status])),
+    [doc.myChords],
+  );
+  const chords = useMemo(
+    () => allChords.filter((c) => passesStatusFilter(view.statusFilter, statusOf.get(c.id))),
+    [allChords, view.statusFilter, statusOf],
   );
   const inMyChords = useMemo(() => new Set(doc.myChords.map((e) => e.chordId)), [doc.myChords]);
 
@@ -67,6 +79,8 @@ export function MyChordsPage() {
         key={c.id}
         chord={c}
         voicingId={voicingFor.get(c.id)}
+        status={statusOf.get(c.id)}
+        onStatusMenu={() => setStatusFor(c)}
         related={related.has(c.id)}
         onHover={(on) => setHovered((h) => (on ? c.id : h === c.id ? null : h))}
         marks={
@@ -87,7 +101,7 @@ export function MyChordsPage() {
   return (
     <>
       <PageHeader title="My Chords" actions={addButton} />
-      {chords.length === 0 ? (
+      {allChords.length === 0 ? (
         <EmptyState
           message="No chords yet."
           action={<Button onClick={() => setAddOpen(true)}>Add chord</Button>}
@@ -123,8 +137,21 @@ export function MyChordsPage() {
                 onChange={(hideEmptyColumns) => actions.updateMyChordsView({ hideEmptyColumns })}
               />
             ) : null}
+            <StatusFilter
+              value={view.statusFilter}
+              onChange={(statusFilter) => actions.updateMyChordsView({ statusFilter })}
+            />
           </div>
-          {view.mode === 'grid' ? (
+          {chords.length === 0 ? (
+            <EmptyState
+              message="No chords with this status."
+              action={
+                <Button onClick={() => actions.updateMyChordsView({ statusFilter: [] })}>
+                  Show all
+                </Button>
+              }
+            />
+          ) : view.mode === 'grid' ? (
             <GridView
               chords={chords}
               hideEmptyRows={view.hideEmptyRows}
@@ -164,6 +191,27 @@ export function MyChordsPage() {
           </button>
         </div>
       </Dialog>
+      <Dialog
+        open={statusFor !== null}
+        onClose={() => setStatusFor(null)}
+        title={statusFor ? `Status of ${statusFor.title}` : 'Status'}
+      >
+        <div className={styles.statusMenu}>
+          {STATUSES.map((st: LearningStatus) => (
+            <Button
+              key={st}
+              variant={statusFor && statusOf.get(statusFor.id) === st ? 'primary' : 'secondary'}
+              aria-pressed={statusFor ? statusOf.get(statusFor.id) === st : false}
+              onClick={() => {
+                if (statusFor) actions.setMyChordStatus(statusFor.id, st);
+                setStatusFor(null);
+              }}
+            >
+              {STATUS_LABEL[st]}
+            </Button>
+          ))}
+        </div>
+      </Dialog>
       <GroupsDialog open={groupsOpen} onClose={() => setGroupsOpen(false)} />
       <ChordPicker
         open={pickerOpen}
@@ -183,12 +231,17 @@ export function ChordTile({
   chord,
   voicingId,
   marks,
+  status,
+  onStatusMenu,
   related,
   onHover,
 }: {
   chord: Chord;
   voicingId?: string;
   marks?: ReactNode;
+  status?: LearningStatus;
+  /** Right-click or the context-menu key opens the status chooser. */
+  onStatusMenu?: () => void;
   related?: boolean;
   onHover?: (hovering: boolean) => void;
 }) {
@@ -201,6 +254,15 @@ export function ChordTile({
       onMouseLeave={() => onHover?.(false)}
       onFocus={() => onHover?.(true)}
       onBlur={() => onHover?.(false)}
+      onContextMenu={
+        onStatusMenu
+          ? (e) => {
+              e.preventDefault();
+              onStatusMenu();
+            }
+          : undefined
+      }
+      aria-description={onStatusMenu ? 'Context menu: set learning status' : undefined}
     >
       <ChordDiagram
         decorative
@@ -214,6 +276,7 @@ export function ChordTile({
         {chord.title}
         <span className="visually-hidden">: {voicingToText(v)}</span>
       </span>
+      {status ? <StatusBadge status={status} /> : null}
       {marks}
     </Link>
   );

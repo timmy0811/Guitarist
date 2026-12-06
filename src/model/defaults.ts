@@ -44,7 +44,7 @@ export function defaultSettings(): AppSettings {
       revealAutomatically: true,
       noteType: 'findNote',
     },
-    myChordsView: { mode: 'grid', hideEmptyRows: true, hideEmptyColumns: true },
+    myChordsView: { mode: 'grid', hideEmptyRows: true, hideEmptyColumns: true, statusFilter: [] },
   };
 }
 

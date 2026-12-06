@@ -1,0 +1,49 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+
+.learning .dot,
+.dot.learning {
+  background: var(--status-learning);
+}
+
+.comfortable .dot,
+.dot.comfortable {
+  background: var(--status-comfortable);
+}
+
+.mastered .dot,
+.dot.mastered {
+  background: var(--status-mastered);
+}
+
+/* Selected chips use the accent background; keep the dot visible with a ring. */
+[aria-pressed='true'] > .dot {
+  box-shadow: 0 0 0 1.5px var(--accent-contrast);
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.filterLabel {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

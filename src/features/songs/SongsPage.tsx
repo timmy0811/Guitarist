@@ -1,4 +1,4 @@
-import { ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ChordPicker } from '@/features/chords/ChordPicker';
 import type { Song } from '@/model/types';
@@ -31,7 +31,10 @@ export function SongsPage() {
   const actions = useActions();
   const toast = useToast();
   const title = useChordTitles();
+  const myChordIds = useStore((s) => s.doc.myChords);
+  const mine = useMemo(() => new Set(myChordIds.map((e) => e.chordId)), [myChordIds]);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Song | null>(null);
   const remove = (item: Song) => {
     actions.deleteSong(item.id);
     toast({ message: `${item.title} deleted.`, action: { label: 'Undo', onClick: actions.undo } });
@@ -71,9 +74,30 @@ export function SongsPage() {
                   </a>
                 </td>
                 <td className={styles.chords}>
-                  {s.chordIds.map(title).join(' · ') || <span className="muted">–</span>}
+                  {s.chordIds.length ? (
+                    <span className={styles.chordList}>
+                      {s.chordIds.map((id, i) => (
+                        <span
+                          key={`${id}-${i}`}
+                          className={mine.has(id) ? styles.chordMine : styles.chordNew}
+                        >
+                          {title(id)}
+                          {mine.has(id) ? null : (
+                            <span className="visually-hidden"> (not learned)</span>
+                          )}
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="muted">–</span>
+                  )}
                 </td>
                 <td className={styles.actionsCell}>
+                  <IconButton
+                    aria-label={`Edit ${s.title}`}
+                    icon={<Pencil {...icon} />}
+                    onClick={() => setEditing(s)}
+                  />
                   <IconButton
                     aria-label={`Delete ${s.title}`}
                     icon={<Trash2 {...icon} />}
@@ -85,17 +109,19 @@ export function SongsPage() {
           </tbody>
         </table>
       )}
-      {adding ? <AddSongDialog onClose={() => setAdding(false)} /> : null}
+      {adding ? <SongDialog onClose={() => setAdding(false)} /> : null}
+      {editing ? <SongDialog song={editing} onClose={() => setEditing(null)} /> : null}
     </>
   );
 }
 
-function AddSongDialog({ onClose }: { onClose: () => void }) {
+/** Add a song, or edit one when `song` is given (FR-SONG-04). */
+function SongDialog({ song, onClose }: { song?: Song; onClose: () => void }) {
   const actions = useActions();
   const title = useChordTitles();
-  const [name, setName] = useState('');
-  const [url, setUrl] = useState('');
-  const [chordIds, setChordIds] = useState<string[]>([]);
+  const [name, setName] = useState(song?.title ?? '');
+  const [url, setUrl] = useState(song?.url ?? '');
+  const [chordIds, setChordIds] = useState<string[]>(song?.chordIds ?? []);
   const [errors, setErrors] = useState<{ title?: string; url?: string }>({});
   const [picker, setPicker] = useState(false);
 
@@ -105,7 +131,8 @@ function AddSongDialog({ onClose }: { onClose: () => void }) {
     const next = { title: t ? undefined : 'Enter a title.', url: u.ok ? undefined : u.error };
     setErrors(next);
     if (!t || !u.ok) return;
-    actions.addSong({ title: t, url: u.url, chordIds });
+    if (song) actions.updateSong(song.id, { title: t, url: u.url, chordIds });
+    else actions.addSong({ title: t, url: u.url, chordIds });
     onClose();
   };
 
@@ -114,7 +141,7 @@ function AddSongDialog({ onClose }: { onClose: () => void }) {
       <Dialog
         open={!picker}
         onClose={onClose}
-        title="Add song"
+        title={song ? 'Edit song' : 'Add song'}
         footer={
           <>
             <Button onClick={onClose}>Cancel</Button>

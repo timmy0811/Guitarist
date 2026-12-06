@@ -12,7 +12,8 @@ import {
 } from '@/store/selectors';
 import { chordLongName } from '@/theory/chordName';
 import { voicingToText } from '@/theory/voicing';
-import { Button, Dialog, EmptyState, PageHeader, useToast } from '@/ui';
+import { Button, Dialog, EmptyState, PageHeader, SegmentedControl, useToast } from '@/ui';
+import { STATUSES, STATUS_LABEL } from '@/features/status/status';
 import { ChordDiagram } from './ChordDiagram';
 import styles from './ChordDetail.module.css';
 import { defaultVoicing } from './chordUtils';
@@ -124,6 +125,15 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
               </>
             ) : null}
           </dl>
+
+          {entry ? (
+            <SegmentedControl
+              label="Learning status"
+              value={entry.status}
+              onChange={(status) => actions.setMyChordStatus(chord.id, status)}
+              options={STATUSES.map((value) => ({ value, label: STATUS_LABEL[value] }))}
+            />
+          ) : null}
 
           <div className={styles.actions}>
             {inMine ? (

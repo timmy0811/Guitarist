@@ -48,3 +48,36 @@ test('chord detail shows info and removes from My Chords', async ({ page }) => {
   await page.getByRole('button', { name: 'Remove from My Chords' }).click();
   await expect(page.getByRole('button', { name: 'Add to My Chords' })).toBeVisible();
 });
+
+test('learning status: set in detail and via context menu, filter grid', async ({ page }) => {
+  await page.goto('/#/chords/lib%3AC-maj');
+  await page.getByRole('button', { name: 'Add to My Chords' }).click();
+  await expect(page.getByRole('radio', { name: 'Learning' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Mastered' }).click();
+  await page.goto('/#/chords/lib%3AG-maj');
+  await page.getByRole('button', { name: 'Add to My Chords' }).click();
+
+  await page.goto('/#/chords');
+  const grid = page.getByRole('table', { name: 'My Chords by root and type' });
+  await expect(grid.getByRole('link', { name: /^C :.*Mastered/ })).toBeVisible();
+  await expect(grid.getByRole('link', { name: /^G :.*Learning/ })).toBeVisible();
+
+  // Right-click opens the status chooser.
+  await grid.getByRole('link', { name: /^G :/ }).click({ button: 'right' });
+  await page
+    .getByRole('dialog', { name: 'Status of G' })
+    .getByRole('button', { name: 'Comfortable' })
+    .click();
+  await expect(grid.getByRole('link', { name: /^G :.*Comfortable/ })).toBeVisible();
+
+  // Filter
+  const filter = page.getByRole('group', { name: 'Status' });
+  await filter.getByRole('button', { name: 'Mastered' }).click();
+  await expect(grid.getByRole('link')).toHaveCount(1);
+  await filter.getByRole('button', { name: 'Learning' }).click();
+  await expect(page.getByText('No chords with this status.')).toHaveCount(0);
+  await filter.getByRole('button', { name: 'Mastered' }).click();
+  await expect(page.getByText('No chords with this status.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(grid.getByRole('link')).toHaveCount(2);
+});

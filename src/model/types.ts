@@ -184,6 +184,8 @@ export interface MyChordsView {
   mode: 'grid' | 'compact';
   hideEmptyRows: boolean;
   hideEmptyColumns: boolean;
+  /** Show only these statuses; empty = all (FR-MC-07). */
+  statusFilter: LearningStatus[];
 }
 
 export interface AppSettings {

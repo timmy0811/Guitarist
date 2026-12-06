@@ -8,6 +8,7 @@ import { Button, Dialog, IconButton, PageHeader, Select, useToast } from '@/ui';
 import { NOTE_TYPE_LABEL, NOTE_TYPE_OPTIONS, ORDER_LABEL, sessionUrl } from './orderLabels';
 import styles from './Practice.module.css';
 import { PracticeSettingsPanel } from './PracticeSettingsPanel';
+import { StatusFilter } from '@/features/status/StatusFilter';
 
 const icon = { size: 18, strokeWidth: 1.75 };
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -172,15 +173,26 @@ function BuiltInSettingsDialog({
       }
     >
       {isChords ? (
-        <PracticeSettingsPanel
-          kind="chords"
-          settings={settings.allChordsPractice}
-          onChange={(patch) =>
-            actions.updateSettings({
-              allChordsPractice: { ...settings.allChordsPractice, ...patch },
-            })
-          }
-        />
+        <div className={styles.panel}>
+          <StatusFilter
+            label="Only chords with status"
+            value={settings.allChordsPractice.statusFilter}
+            onChange={(statusFilter) =>
+              actions.updateSettings({
+                allChordsPractice: { ...settings.allChordsPractice, statusFilter },
+              })
+            }
+          />
+          <PracticeSettingsPanel
+            kind="chords"
+            settings={settings.allChordsPractice}
+            onChange={(patch) =>
+              actions.updateSettings({
+                allChordsPractice: { ...settings.allChordsPractice, ...patch },
+              })
+            }
+          />
+        </div>
       ) : (
         <div className={styles.panel}>
           <Select

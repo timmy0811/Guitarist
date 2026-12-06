@@ -218,6 +218,7 @@ export const AppSettingsSchema: z.ZodType<AppSettings> = z.object({
     mode: z.enum(['grid', 'compact']),
     hideEmptyRows: z.boolean(),
     hideEmptyColumns: z.boolean(),
+    statusFilter: z.array(learningStatus),
   }),
 });
 

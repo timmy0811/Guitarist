@@ -36,6 +36,36 @@
   color: var(--text);
 }
 
+.chordList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.chordMine,
+.chordNew {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--sp-2);
+  border-radius: 12px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+/* In My Chords: filled. Not learned yet: dashed outline (FR-SONG-05). */
+.chordMine {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+}
+
+.chordNew {
+  border: 1px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
 .actionsCell {
   width: 1%;
   white-space: nowrap;
