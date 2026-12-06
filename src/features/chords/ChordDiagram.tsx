@@ -1,0 +1,184 @@
+import { memo, useMemo } from 'react';
+import type { NotePosition, StringIndex, Voicing } from '@/model/types';
+import { voicingToText } from '@/theory/voicing';
+import { useStore } from '@/store';
+import { cx } from '@/ui';
+import styles from './ChordDiagram.module.css';
+import { diagramLayout, type Shape } from './diagramLayout';
+
+export type DiagramSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+/** Width in CSS px of a vertical 5-fret diagram per size. */
+const SIZE_PX: Record<DiagramSize, number> = { xs: 44, sm: 72, md: 112, lg: 180, xl: 300 };
+
+export interface ChordDiagramProps {
+  voicing: Voicing;
+  /** Drawn above the diagram. */
+  title?: string;
+  /** Accessible name prefix, e.g. "C major". Defaults to the title. */
+  label?: string;
+  size?: DiagramSize | number;
+  frets?: number;
+  showFingers?: boolean;
+  mirror?: boolean;
+  orientation?: 'vertical' | 'horizontal';
+  onFretClick?: (string: StringIndex, fret: number) => void;
+  onStringHeaderClick?: (string: StringIndex) => void;
+  highlight?: NotePosition[];
+  stringLabels?: Array<string | null>;
+  rootStrings?: StringIndex[];
+  className?: string;
+  /** Fill the container width instead of a fixed size. */
+  fluid?: boolean;
+}
+
+function renderShape(s: Shape, i: number, props: ChordDiagramProps) {
+  switch (s.type) {
+    case 'line':
+      return <line key={i} className={styles[s.role]} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />;
+    case 'dot':
+      return (
+        <g key={i}>
+          <circle className={s.root ? styles.rootDot : styles.dot} cx={s.cx} cy={s.cy} r={s.r} />
+          {s.root && s.label === null ? null : s.label ? (
+            <text className={styles.finger} x={s.cx} y={s.cy + 0.2}>
+              {s.label}
+            </text>
+          ) : null}
+        </g>
+      );
+    case 'barre':
+      return (
+        <g key={i}>
+          <rect
+            className={styles.barre}
+            x={s.x}
+            y={s.y}
+            width={s.width}
+            height={s.height}
+            rx={s.rx}
+          />
+          {s.label ? (
+            <text className={styles.finger} x={s.labelX} y={s.labelY + 0.2}>
+              {s.label}
+            </text>
+          ) : null}
+        </g>
+      );
+    case 'marker':
+      if (s.kind === 'open')
+        return (
+          <circle
+            key={i}
+            className={cx(styles.open, s.root && styles.openRoot)}
+            cx={s.cx}
+            cy={s.cy}
+            r={s.size}
+          />
+        );
+      return (
+        <path
+          key={i}
+          className={styles.muted}
+          d={`M${s.cx - s.size} ${s.cy - s.size}L${s.cx + s.size} ${s.cy + s.size}M${s.cx + s.size} ${s.cy - s.size}L${s.cx - s.size} ${s.cy + s.size}`}
+        />
+      );
+    case 'text':
+      return (
+        <text key={i} className={styles[s.role]} x={s.x} y={s.y} textAnchor={s.anchor}>
+          {s.text}
+        </text>
+      );
+    case 'ring':
+      return <circle key={i} className={styles.ring} cx={s.cx} cy={s.cy} r={s.r} />;
+    case 'hit':
+      return (
+        <rect
+          key={i}
+          className={styles.hit}
+          x={s.x}
+          y={s.y}
+          width={s.width}
+          height={s.height}
+          data-string={s.string}
+          data-fret={s.kind === 'fret' ? s.fret : undefined}
+          data-testid={s.kind === 'fret' ? `fret-${s.string}-${s.fret}` : `header-${s.string}`}
+          onClick={() =>
+            s.kind === 'fret'
+              ? props.onFretClick?.(s.string, s.fret)
+              : props.onStringHeaderClick?.(s.string)
+          }
+        />
+      );
+  }
+}
+
+/** Pure SVG chord diagram. Settings-dependent defaults come from the store (see ChordDiagram). */
+export const ChordDiagramView = memo(function ChordDiagramView(props: ChordDiagramProps) {
+  const {
+    voicing,
+    title,
+    label,
+    size = 'md',
+    frets = 5,
+    showFingers = true,
+    mirror = false,
+    orientation = 'vertical',
+  } = props;
+  const interactive = !!(props.onFretClick || props.onStringHeaderClick);
+  const layout = useMemo(
+    () =>
+      diagramLayout(voicing, {
+        frets,
+        showFingers: showFingers && size !== 'xs',
+        mirror,
+        orientation,
+        title,
+        interactive,
+        highlight: props.highlight,
+        stringLabels: props.stringLabels,
+        rootStrings: props.rootStrings,
+      }),
+    [
+      voicing,
+      frets,
+      showFingers,
+      mirror,
+      orientation,
+      title,
+      interactive,
+      props.highlight,
+      props.stringLabels,
+      props.rootStrings,
+    ],
+  );
+  const basePx = typeof size === 'number' ? size : SIZE_PX[size];
+  // Scale so that the string spacing matches the vertical reference width.
+  const scale = basePx / 67;
+  const ariaName = `${label ?? title ?? 'Chord'}: ${voicingToText(voicing)}`;
+  return (
+    <svg
+      className={cx(styles.svg, props.className)}
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      width={props.fluid ? '100%' : layout.width * scale}
+      height={props.fluid ? undefined : layout.height * scale}
+      role="img"
+      aria-label={ariaName}
+    >
+      {layout.shapes.map((s, i) => renderShape(s, i, props))}
+    </svg>
+  );
+});
+
+/** Chord diagram with defaults from the user's settings (finger numbers, handedness, orientation). */
+export function ChordDiagram(props: ChordDiagramProps) {
+  const settings = useStore((s) => s.doc.settings);
+  return (
+    <ChordDiagramView
+      showFingers={settings.showFingerNumbers}
+      mirror={settings.leftHanded}
+      orientation={settings.diagramOrientation}
+      {...props}
+    />
+  );
+}

@@ -1,5 +1,10 @@
 # Progress
 
+## Manual checks pending
+
+- **P4.3 data file:** two Chromium profiles pointing at the same file on a shared folder: (1) change in A appears in B after focusing B; (2) edits in both before sync → conflict dialog; (3) unplug the share → "Not saved to file", plug in → recovers.
+
+## Steps
 | Step | Date | Summary |
 |------|------|---------|
 | P0.1 | 2026-12-06 | Vite + React 18 + TS scaffold, lint/typecheck/test/build scripts, folder structure |
@@ -18,7 +23,5 @@
 | P4.2 | 2026-12-06 | Sync controller: pure decideSync + serialised checks (focus/visible/30 s/1 s after change), conflict detection, offline retry; tested with in-memory adapter |
 | P4.3 | 2026-12-06 | Settings → Data (create/open/disconnect, last saved), reconnect bar, conflict dialog, sidebar status. **Manual two-profile NAS test still to be done by the user** (see checklist below) |
 | P4.4 | 2026-12-06 | Export/import (Replace/Merge, newer entry wins), reset with typed confirmation; merge unit tests; e2e export → reset → import |
-
-## Manual checks pending
-
-- **P4.3 data file:** two Chromium profiles pointing at the same file on a shared folder: (1) change in A appears in B after focusing B; (2) edits in both before sync → conflict dialog; (3) unplug the share → "Not saved to file", plug in → recovers.
+| P5.1 | 2026-12-06 | ChordDiagram: pure diagramLayout (mirror/horizontal/barres/base fret/hit areas/labels) + SVG view, aria-label with voicing text |
+| P5.2 | 2026-12-06 | Diagram gallery in #/dev/ui (C, G, F, Bm 2fr, A7sus4 5fr, mirrored, horizontal, sizes, both themes); visually checked |
