@@ -1,4 +1,4 @@
-import { Copy, Pencil, Play, Plus, Settings2, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Play, Plus, RotateCcw, Settings2, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { PracticeSet } from '@/model/types';
@@ -8,6 +8,9 @@ import { Button, Dialog, IconButton, PageHeader, Select, useToast } from '@/ui';
 import { NOTE_TYPE_LABEL, NOTE_TYPE_OPTIONS, ORDER_LABEL, sessionUrl } from './orderLabels';
 import styles from './Practice.module.css';
 import { PracticeSettingsPanel } from './PracticeSettingsPanel';
+import { lastPracticeSource } from './lastPractice';
+import { resolveSource } from '@/practice/source';
+import { selectChordMap } from '@/store/selectors';
 import { StatusFilter } from '@/features/status/StatusFilter';
 
 const icon = { size: 18, strokeWidth: 1.75 };
@@ -26,6 +29,14 @@ export function PracticePage() {
     });
   };
   const [builtIn, setBuiltIn] = useState<'chords' | 'notes' | null>(null);
+  const library = useStore((s) => s.library);
+  // FR-PR-09: last finished session on this device, if it still has something to practice.
+  const again = useMemo(() => {
+    const source = lastPracticeSource();
+    if (!source) return null;
+    const r = resolveSource(source, doc, selectChordMap({ doc, library }));
+    return r && r.items.length ? { source, title: r.title } : null;
+  }, [doc, library]);
 
   const chordSets = doc.practiceSets.filter((s) => s.kind === 'chords');
   const noteSets = doc.practiceSets.filter((s) => s.kind === 'notes');
@@ -96,7 +107,20 @@ export function PracticePage() {
 
   return (
     <>
-      <PageHeader title="Practice" />
+      <PageHeader
+        title="Practice"
+        actions={
+          again ? (
+            <Button
+              variant="primary"
+              icon={<RotateCcw size={16} strokeWidth={1.75} />}
+              onClick={() => navigate(sessionUrl(again.source))}
+            >
+              Practice again: {again.title}
+            </Button>
+          ) : undefined
+        }
+      />
       <section className={styles.section} aria-labelledby="practice-chords">
         <div className={styles.sectionHead}>
           <h2 id="practice-chords">Chords</h2>

@@ -1,11 +1,26 @@
 import { useRef } from 'react';
 import { TapTempo } from '@/audio/tapTempo';
-import type { PracticeSettings } from '@/model/types';
-import { Button, NumberStepper, SegmentedControl, Slider, Toggle } from '@/ui';
+import type { ClickSound, PracticeSettings, SessionLength, TimeSignature } from '@/model/types';
+import { Button, NumberStepper, SegmentedControl, Select, Slider, Toggle } from '@/ui';
 import styles from './Practice.module.css';
 
 export const MIN_BPM = 30;
 export const MAX_BPM = 240;
+
+const TIME_SIGNATURES: Array<{ value: TimeSignature; label: string }> = [
+  { value: '2/4', label: '2/4' },
+  { value: '3/4', label: '3/4' },
+  { value: '4/4', label: '4/4' },
+  { value: '6/8', label: '6/8' },
+];
+
+const SOUNDS: Array<{ value: ClickSound; label: string }> = [
+  { value: 'click', label: 'Click' },
+  { value: 'wood', label: 'Wood block' },
+  { value: 'beep', label: 'Beep' },
+];
+
+const DEFAULT_LIMIT = { minutes: 10, items: 20 } as const;
 
 /** Shared practice settings (FR-PS-*). Used in the set editor, before "All … random" and in Settings. */
 export function PracticeSettingsPanel({
@@ -28,6 +43,40 @@ export function PracticeSettingsPanel({
           label="Metronome"
           checked={settings.metronomeOn}
           onChange={(metronomeOn) => onChange({ metronomeOn })}
+        />
+        <Toggle
+          label="Accent on beat 1"
+          checked={settings.accentFirstBeat}
+          onChange={(accentFirstBeat) => onChange({ accentFirstBeat })}
+        />
+        <Toggle
+          label="Count-in (one bar)"
+          checked={settings.countIn}
+          onChange={(countIn) => onChange({ countIn })}
+        />
+      </div>
+      <div className={styles.group}>
+        <Select
+          label="Time signature"
+          value={settings.timeSignature}
+          options={TIME_SIGNATURES}
+          onChange={(timeSignature) => onChange({ timeSignature })}
+        />
+        <Select
+          label="Sound"
+          value={settings.sound}
+          options={SOUNDS}
+          onChange={(sound) => onChange({ sound })}
+        />
+        <Slider
+          className={styles.slider}
+          label={`Volume: ${Math.round(settings.volume * 100)} %`}
+          value={Math.round(settings.volume * 100)}
+          min={0}
+          max={100}
+          step={5}
+          onChange={(v) => onChange({ volume: v / 100 })}
+          valueText={`${Math.round(settings.volume * 100)} percent`}
         />
       </div>
       <div className={styles.bpm}>
@@ -84,6 +133,43 @@ export function PracticeSettingsPanel({
           ]}
         />
       </div>
+      <div className={styles.group}>
+        <SegmentedControl
+          label="Session length"
+          value={settings.sessionLength.kind}
+          onChange={(kind) => onChange({ sessionLength: lengthOf(kind, settings.sessionLength) })}
+          options={[
+            { value: 'unlimited', label: 'Unlimited' },
+            { value: 'minutes', label: 'Minutes' },
+            { value: 'items', label: notes ? 'Notes' : 'Chords' },
+          ]}
+        />
+        {settings.sessionLength.kind !== 'unlimited' ? (
+          <NumberStepper
+            label={
+              settings.sessionLength.kind === 'minutes' ? 'Minutes' : notes ? 'Notes' : 'Chords'
+            }
+            value={settings.sessionLength.value}
+            min={1}
+            max={settings.sessionLength.kind === 'minutes' ? 120 : 500}
+            bigStep={5}
+            onChange={(value) =>
+              onChange({
+                sessionLength: { kind: settings.sessionLength.kind as 'minutes' | 'items', value },
+              })
+            }
+          />
+        ) : null}
+        {notes ? null : (
+          <NumberStepper
+            label="Capo"
+            value={settings.capo}
+            min={0}
+            max={12}
+            onChange={(capo) => onChange({ capo })}
+          />
+        )}
+      </div>
       <div className={styles.toggles}>
         <Toggle
           label={notes ? 'Show next note' : 'Show next chord'}
@@ -124,4 +210,10 @@ export function PracticeSettingsPanel({
       </div>
     </div>
   );
+}
+
+function lengthOf(kind: SessionLength['kind'], current: SessionLength): SessionLength {
+  if (kind === 'unlimited') return { kind };
+  if (current.kind === kind) return current;
+  return { kind, value: DEFAULT_LIMIT[kind] };
 }

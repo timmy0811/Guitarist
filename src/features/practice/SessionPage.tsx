@@ -4,13 +4,23 @@ import {
   Eye,
   EyeOff,
   Keyboard,
+  Maximize,
+  Minimize,
   Pause,
   Play,
   Square,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useWakeLock } from '@/app/wakeLock';
 import { BeatIndicator } from '@/audio/BeatIndicator';
@@ -35,8 +45,10 @@ import {
 import { resolveSource, type ResolvedSource } from '@/practice/source';
 import { useActions, useStore } from '@/store';
 import { selectChordMap, selectSubstitutes } from '@/store/selectors';
+import { soundingChordName } from '@/theory/capo';
 import { chordLongName } from '@/theory/chordName';
-import { Button, Dialog, EmptyState, IconButton, PageHeader } from '@/ui';
+import { Button, Dialog, EmptyState, IconButton, PageHeader, SegmentedControl } from '@/ui';
+import { rememberLastPractice } from './lastPractice';
 import { NoteAnswer } from '@/features/notes/NoteAnswer';
 import styles from './Session.module.css';
 
@@ -86,7 +98,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
     createSession(
       items.length,
       resolved.orderMode,
-      configFromSettings(settings, resolved.durationBars),
+      configFromSettings(settings, resolved.durationBars, settings.countIn),
       settings.bpm,
       randomSeed(),
     ),
@@ -94,6 +106,8 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   const [soundOn, setSoundOn] = useState(settings.metronomeOn);
   const [hideDiagrams, setHideDiagrams] = useState(settings.hideCurrentDiagram);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const fullscreen = useFullscreen();
+  const [summaryRating, setSummaryRating] = useState<'none' | '1' | '2' | '3'>('none');
   const doc = useStore((s) => s.doc);
   const library = useStore((s) => s.library);
   /** Substitution mode (FR-PS-17): other members of the current chord's groups. */
@@ -176,10 +190,17 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
     if (stateRef.current.status === 'running' || stateRef.current.status === 'countIn') pause();
   });
 
-  // End of session (P14.4): log it, keep the tempo for next time, return to Practice.
+  // End of session: a never-started session just leaves; otherwise the summary (FR-PV-08) is shown
+  // and "Done" logs it, keeps the tempo for next time and returns to Practice.
   const finished = state.status === 'finished';
+  const showSummary = finished && startedAt.current !== null;
   useEffect(() => {
     if (!finished) return;
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    if (startedAt.current === null) navigate('/practice');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+  const closeSummary = () => {
     const s = stateRef.current;
     if (startedAt.current) {
       actions.addPracticeLog({
@@ -188,17 +209,18 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         setId: resolved.logId,
         bpm: s.bpm,
         changes: s.changes,
+        ...(summaryRating === 'none' ? {} : { rating: Number(summaryRating) as 1 | 2 | 3 }),
       });
+      rememberLastPractice(source);
     }
     if (s.bpm !== settings.bpm) persistBpm(source, s.bpm);
     navigate('/practice');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finished]);
+  };
 
   // Keyboard (FR-PV-04) incl. page-turner pedals (PageUp/PageDown).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (shortcutsOpen) return;
+      if (shortcutsOpen || stateRef.current.status === 'finished') return;
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return;
       const s = stateRef.current;
@@ -239,6 +261,10 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         case 'Escape':
           stop();
           break;
+        case 'f':
+        case 'F':
+          fullscreen.toggle();
+          break;
         default:
           handled = false;
       }
@@ -268,6 +294,14 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
     : isNotes
       ? 'Hide answers'
       : 'Hide diagrams';
+  const len = state.config.sessionLength;
+  const progress =
+    len.kind === 'minutes'
+      ? Math.min(1, state.elapsedMs / (len.value * 60_000))
+      : len.kind === 'items'
+        ? Math.min(1, state.itemsShown / len.value)
+        : null;
+  const capo = isNotes ? 0 : settings.capo;
   const counter =
     state.config.sessionLength.kind === 'items'
       ? `${state.itemsShown} of ${state.config.sessionLength.value}`
@@ -304,12 +338,37 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
           {isNotes ? 'Note' : 'Chord'} <strong>{counter}</strong> · Round{' '}
           <strong>{roundNumber(state)}</strong>
         </span>
+        {fullscreen.supported ? (
+          <IconButton
+            aria-label={fullscreen.active ? 'Exit full screen' : 'Full screen'}
+            icon={
+              fullscreen.active ? (
+                <Minimize size={18} strokeWidth={1.75} />
+              ) : (
+                <Maximize size={18} strokeWidth={1.75} />
+              )
+            }
+            onClick={fullscreen.toggle}
+          />
+        ) : null}
         <IconButton
           aria-label="Keyboard shortcuts"
           icon={<Keyboard size={18} strokeWidth={1.75} />}
           onClick={() => setShortcutsOpen(true)}
         />
       </div>
+      {progress !== null ? (
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-label="Session progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+        >
+          <span style={{ width: `${progress * 100}%` }} />
+        </div>
+      ) : null}
 
       {nextFirst && nxt ? (
         // Chord sessions with "show next": the next chord is what the hands prepare for, so it gets
@@ -319,15 +378,14 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
             item={cur}
             compact
             substitutes={cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
+            capo={capo}
             showAnswer={showCurrent}
             canReveal={!showCurrent && settings.revealOnTap}
             onReveal={reveal}
           />
           {state.status === 'countIn' ? (
             <div className={styles.nextBig}>
-              <span className={styles.countIn} aria-live="assertive">
-                {Math.max(1, state.config.countInBeats - state.countInLeft)}
-              </span>
+              <CountIn total={state.config.countInBeats} left={state.countInLeft} />
             </div>
           ) : (
             <section className={styles.nextBig} aria-label="Next">
@@ -335,6 +393,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
               <span className={styles.name} data-testid="next-name">
                 {itemName(nxt)}
               </span>
+              {capo > 0 && nxt.kind === 'chord' ? <CapoLine chord={nxt.chord} capo={capo} /> : null}
               {!hideNextDiagram && nxt.kind === 'chord' ? (
                 <ChordDiagram
                   className={styles.bigDiagram}
@@ -351,21 +410,21 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         </div>
       ) : (
         <div className={`${styles.stage} ${showNext ? '' : styles.stageSingle}`}>
-          {state.status === 'countIn' ? (
-            <div className={styles.current}>
-              <span className={styles.countIn} aria-live="assertive">
-                {Math.max(1, state.config.countInBeats - state.countInLeft)}
-              </span>
-            </div>
-          ) : (
+          {
             <CurrentItem
+              header={
+                state.status === 'countIn' ? (
+                  <CountIn total={state.config.countInBeats} left={state.countInLeft} />
+                ) : null
+              }
               item={cur}
               substitutes={cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
+              capo={capo}
               showAnswer={showCurrent}
               canReveal={!showCurrent && settings.revealOnTap}
               onReveal={reveal}
             />
-          )}
+          }
           {showNext && nxt ? (
             <aside className={styles.next} aria-label="Next">
               <span className={styles.paneLabel}>Next</span>
@@ -442,6 +501,37 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
       </div>
 
       <Dialog
+        open={showSummary}
+        onClose={closeSummary}
+        title="Session finished"
+        footer={
+          <Button variant="primary" onClick={closeSummary}>
+            Done
+          </Button>
+        }
+      >
+        <dl className={styles.summary}>
+          <dt>Duration</dt>
+          <dd>{formatTime(state.elapsedMs)}</dd>
+          <dt>{isNotes ? 'Notes' : 'Chord changes'}</dt>
+          <dd>{isNotes ? state.itemsShown : state.changes}</dd>
+          <dt>Tempo</dt>
+          <dd>{state.bpm} BPM</dd>
+        </dl>
+        <SegmentedControl
+          label="How did it go? (optional)"
+          value={summaryRating}
+          onChange={setSummaryRating}
+          options={[
+            { value: 'none', label: 'Skip' },
+            { value: '1', label: 'Hard' },
+            { value: '2', label: 'OK' },
+            { value: '3', label: 'Good' },
+          ]}
+        />
+      </Dialog>
+
+      <Dialog
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
         title="Keyboard shortcuts"
@@ -475,21 +565,59 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
             <kbd>Esc</kbd>
           </dt>
           <dd>Stop</dd>
+          <dt>
+            <kbd>F</kbd>
+          </dt>
+          <dd>Full screen on or off</dd>
         </dl>
       </Dialog>
     </div>
   );
 }
 
+/** Count-in bar (FR-PS-09): "1 2 3 4" with the current beat emphasised. */
+function CountIn({ total, left }: { total: number; left: number }) {
+  const beat = Math.max(1, total - left);
+  return (
+    <div className={styles.countInWrap}>
+      <span className={styles.paneLabel}>Count-in</span>
+      <span className="visually-hidden" aria-live="assertive">
+        {beat}
+      </span>
+      <span className={styles.countIn} aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={i + 1 === beat ? styles.countNow : styles.countOther}>
+            {i + 1}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** "Capo 2 · sounds A" (FR-PS-16). */
+function CapoLine({ chord, capo }: { chord: Chord; capo: number }) {
+  return (
+    <span className={styles.capo} data-testid="capo">
+      Capo {capo} · sounds {soundingChordName(chord.root, chord.type, capo)}
+    </span>
+  );
+}
+
 function CurrentItem({
+  header,
   item,
+  capo = 0,
   substitutes = [],
   compact = false,
   showAnswer,
   canReveal,
   onReveal,
 }: {
+  /** Shown above the item, e.g. the count-in. */
+  header?: ReactNode;
   item: PracticeItem;
+  capo?: number;
   /** Allowed alternatives from the chord's groups (substitution mode). */
   substitutes?: Chord[];
   /** Smaller rendering next to a large "next" chord. */
@@ -505,6 +633,7 @@ function CurrentItem({
         <span className={compact ? styles.nowName : styles.name} data-testid="current-name">
           {item.chord.title}
         </span>
+        {capo > 0 ? <CapoLine chord={item.chord} capo={capo} /> : null}
         {showAnswer ? (
           <ChordDiagram
             className={compact ? styles.nowDiagram : styles.bigDiagram}
@@ -562,6 +691,7 @@ function CurrentItem({
         if (canReveal && !(e.target as HTMLElement).closest('button')) onReveal();
       }}
     >
+      {header}
       {content}
     </div>
   );
@@ -579,4 +709,19 @@ function persistBpm(source: string, bpm: number) {
     const set = doc.practiceSets.find((s) => s.id === source.slice(4));
     if (set) actions.updateSet(set.id, { settings: patch(set.settings) });
   }
+}
+
+/** Fullscreen API state (FR-PV-06). */
+function useFullscreen() {
+  const [active, setActive] = useState(() => !!document.fullscreenElement);
+  useEffect(() => {
+    const onChange = () => setActive(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  const toggle = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  }, []);
+  return { active, toggle, supported: !!document.fullscreenEnabled };
 }

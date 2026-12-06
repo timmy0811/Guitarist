@@ -51,7 +51,7 @@ test('create D7sus4 and add it to My Chords', async ({ page }) => {
   await expect(grid.getByRole('rowheader')).toHaveText(['D']);
   await expect(grid.getByRole('columnheader')).toHaveText(['Root', '7sus4']);
   await expect(grid.getByRole('cell').getByRole('link')).toHaveAccessibleName(
-    'D7sus4 : x x 0 2 1 3',
+    'D7sus4 : x x 0 2 1 3 Learning',
   );
 });
 

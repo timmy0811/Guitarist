@@ -7,7 +7,10 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-async function createSet(page: Page, opts: { manual?: boolean; hide?: boolean } = {}) {
+async function createSet(
+  page: Page,
+  opts: { manual?: boolean; hide?: boolean; countIn?: boolean; capo?: number } = {},
+) {
   await page.goto('/#/practice');
   await page
     .getByRole('region', { name: 'Chords' })
@@ -22,6 +25,10 @@ async function createSet(page: Page, opts: { manual?: boolean; hide?: boolean } 
   await picker.getByRole('button', { name: 'Add 3 chords' }).click();
   if (opts.manual) await page.getByRole('radio', { name: 'Manual' }).click();
   if (opts.hide) await page.getByRole('switch', { name: 'Hide current diagram' }).click();
+  // Count-in is on by default; most tests count beats from the first chord.
+  if (!opts.countIn) await page.getByRole('switch', { name: 'Count-in (one bar)' }).click();
+  for (let i = 0; i < (opts.capo ?? 0); i++)
+    await page.getByRole('button', { name: 'Increase Capo', exact: true }).click();
   await page.getByRole('button', { name: 'Start' }).first().click();
   await expect(page).toHaveURL(/#\/practice\/session/);
 }
@@ -81,19 +88,39 @@ test('Esc ends the session and writes a log entry', async ({ page }) => {
   await page.keyboard.press('ArrowUp');
   await expect(page.getByText('61 BPM')).toBeVisible();
   await page.keyboard.press('Escape');
+  const summary = page.getByRole('dialog', { name: 'Session finished' });
+  await expect(summary).toContainText('Chord changes');
+  await summary.getByRole('radio', { name: 'Good' }).click();
+  await summary.getByRole('button', { name: 'Done' }).click();
   await expect(page).toHaveURL(/#\/practice$/);
+  await expect(page.getByRole('button', { name: 'Practice again: Test set' })).toBeVisible();
   await page.waitForTimeout(500);
   const doc = await page.evaluate(
     () =>
-      new Promise<{ practiceLog: Array<{ changes: number; bpm: number }> }>((resolve, reject) => {
-        const req = indexedDB.open('guitarist');
-        req.onerror = () => reject(req.error);
-        req.onsuccess = () => {
-          const get = req.result.transaction('kv').objectStore('kv').get('doc');
-          get.onsuccess = () => resolve(get.result);
-        };
-      }),
+      new Promise<{ practiceLog: Array<{ changes: number; bpm: number; rating?: number }> }>(
+        (resolve, reject) => {
+          const req = indexedDB.open('guitarist');
+          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const get = req.result.transaction('kv').objectStore('kv').get('doc');
+            get.onsuccess = () => resolve(get.result);
+          };
+        },
+      ),
   );
   expect(doc.practiceLog).toHaveLength(1);
-  expect(doc.practiceLog[0]).toMatchObject({ changes: 2, bpm: 61 });
+  expect(doc.practiceLog[0]).toMatchObject({ changes: 2, bpm: 61, rating: 3 });
+});
+
+test('count-in bar and capo line', async ({ page }) => {
+  await createSet(page, { countIn: true, capo: 2 });
+  await expect(page.getByTestId('capo').first()).toHaveText('Capo 2 · sounds E');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await beat(page, 1);
+  await expect(page.getByText('Count-in', { exact: true })).toBeVisible();
+  await beat(page, 2);
+  await expect(page.getByText('Count-in', { exact: true })).toBeVisible();
+  await beat(page, 1);
+  await expect(page.getByText('Count-in', { exact: true })).toHaveCount(0);
+  await expect(current(page)).toHaveText('D');
 });

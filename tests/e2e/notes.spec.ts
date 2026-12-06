@@ -43,6 +43,11 @@ test('quick select naturals on string 6 and practice "find the note"', async ({ 
   await page.getByRole('link', { name: 'Practice' }).click();
   const notes = page.getByRole('region', { name: 'Notes' });
   await expect(notes.getByText(/7 items from your known notes · Find the note/)).toBeVisible();
+  // Without count-in, so the first prompt can be answered right away.
+  await notes.getByRole('button', { name: 'Settings for All notes random' }).click();
+  const settings = page.getByRole('dialog', { name: 'All notes random' });
+  await settings.getByRole('switch', { name: 'Count-in (one bar)' }).click();
+  await settings.getByRole('button', { name: 'Close' }).last().click();
   await notes.getByRole('button', { name: 'Start All notes random' }).click();
   await expect(page).toHaveURL(/session/);
   await page.getByRole('button', { name: 'Start', exact: true }).click();

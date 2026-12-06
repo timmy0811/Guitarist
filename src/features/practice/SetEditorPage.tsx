@@ -183,6 +183,18 @@ function ChordItems({ set }: { set: ChordPracticeSet }) {
                   id={item.id}
                   index={index}
                   title={titleOf(item.chordId)}
+                  durationBars={item.durationBars}
+                  onDuration={(durationBars) =>
+                    setItems(
+                      set.items.map((i) =>
+                        i.id === item.id
+                          ? durationBars === undefined
+                            ? { id: i.id, chordId: i.chordId }
+                            : { ...i, durationBars }
+                          : i,
+                      ),
+                    )
+                  }
                   onRemove={() => setItems(set.items.filter((i) => i.id !== item.id))}
                 />
               ))}
@@ -212,15 +224,25 @@ function ChordItems({ set }: { set: ChordPracticeSet }) {
   }
 }
 
+const BAR_OPTIONS = [
+  { value: 'default', label: 'Default length' },
+  ...[1, 2, 3, 4, 6, 8].map((n) => ({ value: String(n), label: n === 1 ? '1 bar' : `${n} bars` })),
+];
+
 function SortableItem({
   id,
   index,
   title,
+  durationBars,
+  onDuration,
   onRemove,
 }: {
   id: string;
   index: number;
   title?: string;
+  /** Bars on this chord (FR-PR-06); undefined = the set's "change every" setting. */
+  durationBars?: number;
+  onDuration: (bars: number | undefined) => void;
   onRemove: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -244,6 +266,14 @@ function SortableItem({
       </button>
       <span className={styles.itemPos}>{index + 1}</span>
       <span className={cx(styles.itemTitle, !title && styles.unknown)}>{name}</span>
+      <Select
+        label={`Bars for ${name}`}
+        hideLabel
+        className={styles.itemBars}
+        value={durationBars === undefined ? 'default' : String(durationBars)}
+        options={BAR_OPTIONS}
+        onChange={(v) => onDuration(v === 'default' ? undefined : Number(v))}
+      />
       <IconButton
         aria-label={`Remove ${name}`}
         size="sm"
