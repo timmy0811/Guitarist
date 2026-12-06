@@ -1,10 +1,220 @@
-import { EmptyState, PageHeader } from '@/ui';
+import { Copy, Pencil, Play, Plus, Settings2, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { PracticeSet } from '@/model/types';
+import { itemsFromKnownNotes } from '@/practice/items';
+import { useActions, useStore } from '@/store';
+import { Button, ConfirmDialog, Dialog, IconButton, PageHeader, Select, useToast } from '@/ui';
+import { NOTE_TYPE_LABEL, NOTE_TYPE_OPTIONS, ORDER_LABEL, sessionUrl } from './orderLabels';
+import styles from './Practice.module.css';
+import { PracticeSettingsPanel } from './PracticeSettingsPanel';
+
+const icon = { size: 18, strokeWidth: 1.75 };
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 export function PracticePage() {
+  const doc = useStore((s) => s.doc);
+  const actions = useActions();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [toDelete, setToDelete] = useState<PracticeSet | null>(null);
+  const [builtIn, setBuiltIn] = useState<'chords' | 'notes' | null>(null);
+
+  const chordSets = doc.practiceSets.filter((s) => s.kind === 'chords');
+  const noteSets = doc.practiceSets.filter((s) => s.kind === 'notes');
+  const noteType = doc.settings.allNotesPractice.noteType;
+  const noteCount = useMemo(() => itemsFromKnownNotes(doc, noteType).length, [doc, noteType]);
+
+  const newSet = (kind: 'chords' | 'notes') => {
+    const id = actions.createSet(kind === 'chords' ? { kind: 'chords' } : { kind: 'notes' });
+    navigate(`/practice/sets/${id}`);
+  };
+
+  const setRow = (s: PracticeSet) => (
+    <li key={s.id} className={styles.row}>
+      <IconButton
+        aria-label={`Start ${s.title}`}
+        icon={<Play {...icon} />}
+        disabled={s.items.length === 0}
+        onClick={() => navigate(sessionUrl(`set:${s.id}`))}
+      />
+      <div className={styles.rowText}>
+        <span className={styles.rowTitle}>{s.title}</span>
+        <span className={styles.rowMeta}>
+          {plural(s.items.length, s.kind === 'chords' ? 'chord' : 'position')} ·{' '}
+          {ORDER_LABEL[s.orderMode]}
+          {s.kind === 'notes' ? ` · ${NOTE_TYPE_LABEL[s.noteType]}` : ''}
+        </span>
+      </div>
+      <IconButton
+        aria-label={`Edit ${s.title}`}
+        icon={<Pencil {...icon} />}
+        onClick={() => navigate(`/practice/sets/${s.id}`)}
+      />
+      <IconButton
+        aria-label={`Duplicate ${s.title}`}
+        icon={<Copy {...icon} />}
+        onClick={() => {
+          actions.duplicateSet(s.id);
+          toast({ message: 'Set duplicated.' });
+        }}
+      />
+      <IconButton
+        aria-label={`Delete ${s.title}`}
+        icon={<Trash2 {...icon} />}
+        onClick={() => setToDelete(s)}
+      />
+    </li>
+  );
+
+  const builtInRow = (kind: 'chords' | 'notes', title: string, meta: string, count: number) => (
+    <li className={styles.row}>
+      <IconButton
+        aria-label={`Start ${title}`}
+        icon={<Play {...icon} />}
+        disabled={count === 0}
+        onClick={() => navigate(sessionUrl(kind === 'chords' ? 'all-chords' : 'all-notes'))}
+      />
+      <div className={styles.rowText}>
+        <span className={styles.rowTitle}>{title}</span>
+        <span className={styles.rowMeta}>{meta}</span>
+      </div>
+      <IconButton
+        aria-label={`Settings for ${title}`}
+        icon={<Settings2 {...icon} />}
+        onClick={() => setBuiltIn(kind)}
+      />
+    </li>
+  );
+
   return (
     <>
       <PageHeader title="Practice" />
-      <EmptyState message="Nothing here yet." />
+      <section className={styles.section} aria-labelledby="practice-chords">
+        <div className={styles.sectionHead}>
+          <h2 id="practice-chords">Chords</h2>
+          <Button icon={<Plus size={16} strokeWidth={1.75} />} onClick={() => newSet('chords')}>
+            New set
+          </Button>
+        </div>
+        <ul className={styles.list}>
+          {builtInRow(
+            'chords',
+            'All chords random',
+            doc.myChords.length
+              ? plural(doc.myChords.length, 'chord') + ' from My Chords'
+              : 'Add chords to My Chords first',
+            doc.myChords.length,
+          )}
+          {chordSets.map(setRow)}
+        </ul>
+      </section>
+
+      <section className={styles.section} aria-labelledby="practice-notes">
+        <div className={styles.sectionHead}>
+          <h2 id="practice-notes">Notes</h2>
+          <Button icon={<Plus size={16} strokeWidth={1.75} />} onClick={() => newSet('notes')}>
+            New set
+          </Button>
+        </div>
+        <ul className={styles.list}>
+          {builtInRow(
+            'notes',
+            'All notes random',
+            noteCount
+              ? `${plural(noteCount, 'item')} from your known notes · ${NOTE_TYPE_LABEL[noteType]}`
+              : 'Mark known notes on the Notes page first',
+            noteCount,
+          )}
+          {noteSets.map(setRow)}
+        </ul>
+      </section>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title={`Delete ${toDelete?.title ?? ''}?`}
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setToDelete(null)}
+        onConfirm={() => {
+          if (toDelete) {
+            actions.deleteSet(toDelete.id);
+            toast({ message: 'Set deleted.', action: { label: 'Undo', onClick: actions.undo } });
+          }
+          setToDelete(null);
+        }}
+      >
+        <p>The set is deleted. Chords and notes are not affected.</p>
+      </ConfirmDialog>
+
+      <BuiltInSettingsDialog kind={builtIn} onClose={() => setBuiltIn(null)} />
     </>
+  );
+}
+
+function BuiltInSettingsDialog({
+  kind,
+  onClose,
+}: {
+  kind: 'chords' | 'notes' | null;
+  onClose: () => void;
+}) {
+  const settings = useStore((s) => s.doc.settings);
+  const actions = useActions();
+  const navigate = useNavigate();
+  if (!kind) return null;
+  const isChords = kind === 'chords';
+  return (
+    <Dialog
+      open
+      wide
+      onClose={onClose}
+      title={isChords ? 'All chords random' : 'All notes random'}
+      footer={
+        <>
+          <Button onClick={onClose}>Close</Button>
+          <Button
+            variant="primary"
+            onClick={() => navigate(sessionUrl(isChords ? 'all-chords' : 'all-notes'))}
+          >
+            Start
+          </Button>
+        </>
+      }
+    >
+      {isChords ? (
+        <PracticeSettingsPanel
+          kind="chords"
+          settings={settings.allChordsPractice}
+          onChange={(patch) =>
+            actions.updateSettings({
+              allChordsPractice: { ...settings.allChordsPractice, ...patch },
+            })
+          }
+        />
+      ) : (
+        <div className={styles.panel}>
+          <Select
+            label="Exercise"
+            value={settings.allNotesPractice.noteType}
+            options={NOTE_TYPE_OPTIONS}
+            onChange={(noteType) =>
+              actions.updateSettings({
+                allNotesPractice: { ...settings.allNotesPractice, noteType },
+              })
+            }
+          />
+          <PracticeSettingsPanel
+            kind="notes"
+            settings={settings.allNotesPractice}
+            onChange={(patch) =>
+              actions.updateSettings({
+                allNotesPractice: { ...settings.allNotesPractice, ...patch },
+              })
+            }
+          />
+        </div>
+      )}
+    </Dialog>
   );
 }

@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+
+test('create set Grade 1, reorder by keyboard, settings persist', async ({ page }) => {
+  await page.goto('/#/practice');
+  const chords = page.getByRole('region', { name: 'Chords' });
+  await chords.getByRole('button', { name: 'New set' }).click();
+  await expect(page).toHaveURL(/#\/practice\/sets\//);
+
+  await page.getByLabel('Title').fill('Grade 1');
+  await page.getByRole('button', { name: 'Add chords' }).click();
+  const picker = page.getByRole('dialog', { name: 'Add chords to the set' });
+  const only = picker.getByRole('switch', { name: 'Only my chords' });
+  await expect(only).toBeChecked();
+  await only.click();
+  const lib = picker.getByRole('region', { name: 'Library' });
+  for (const n of ['D', 'A', 'E']) await lib.getByRole('button', { name: n, exact: true }).click();
+  await picker.getByRole('button', { name: 'Add 3 chords' }).click();
+
+  const list = page.getByRole('list', { name: 'Chords in this set' });
+  await expect(list.getByRole('listitem')).toHaveText([/D/, /A/, /E/]);
+
+  // Move E up to the first position with the keyboard
+  await page.getByRole('button', { name: 'Move E', exact: true }).focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Space');
+  await expect(list.getByRole('listitem')).toHaveText([/E/, /D/, /A/]);
+
+  await page.getByRole('radio', { name: 'Shuffle' }).click();
+  await page.getByRole('spinbutton', { name: 'BPM' }).fill('72');
+  await page.getByRole('spinbutton', { name: 'BPM' }).press('Enter');
+  await page.getByRole('radio', { name: 'Manual' }).click();
+
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect(page.getByLabel('Title')).toHaveValue('Grade 1');
+  await expect(page.getByRole('radio', { name: 'Shuffle' })).toBeChecked();
+  await expect(page.getByRole('spinbutton', { name: 'BPM' })).toHaveValue('72');
+  await expect(page.getByRole('radio', { name: 'Manual' })).toBeChecked();
+  await expect(list.getByRole('listitem')).toHaveText([/E/, /D/, /A/]);
+
+  await page.getByRole('link', { name: 'Practice' }).click();
+  await expect(chords.getByText('Grade 1')).toBeVisible();
+  await expect(chords.getByText('3 chords · Shuffle')).toBeVisible();
+});
