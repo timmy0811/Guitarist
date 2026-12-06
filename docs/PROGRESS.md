@@ -43,3 +43,4 @@
 | P11.4 | 2026-12-06 | TapTempo (last 4 intervals, 2 s reset) |
 | P11.5 | 2026-12-06 | usePauseWhenHidden, useWakeLock; metronome demo in dev gallery |
 | P12.1 | 2026-12-06 | Pure sequence state (in order / random / shuffle, history with prev, seeded mulberry32) + createSequence iterator; tests incl. 10 000 random draws |
+| P12.2 | 2026-12-06 | Session reducer (idle/countIn/running/paused/finished; auto/manual; per-item bars; items/minutes limits; reveal) with tests |
