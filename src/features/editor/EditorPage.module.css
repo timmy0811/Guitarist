@@ -1,0 +1,141 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-6);
+  }
+}
+
+.diagramPane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  position: sticky;
+  top: var(--sp-6);
+}
+
+@media (max-width: 899px) {
+  .diagramPane {
+    position: static;
+  }
+}
+
+.hint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-4);
+  align-items: flex-end;
+}
+
+.titleInput {
+  flex: 1 1 220px;
+}
+
+.fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  margin: 0;
+  min-width: 0;
+}
+
+.fieldset legend {
+  font-weight: 600;
+  padding: 0 var(--sp-1);
+}
+
+.strings {
+  display: grid;
+  grid-template-columns: max-content max-content 72px 88px;
+  gap: var(--sp-2) var(--sp-3);
+  align-items: center;
+  overflow-x: auto;
+}
+
+.stringRow {
+  display: contents;
+}
+
+.colHead {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.stringLabel {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.small {
+  height: 32px;
+  width: 100%;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.small:disabled {
+  opacity: 0.45;
+}
+
+.barres {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.barreRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: flex-end;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.footer {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+
+.shortcutHint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-top: var(--sp-3);
+}

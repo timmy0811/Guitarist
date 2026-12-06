@@ -1,10 +1,342 @@
-import { EmptyState, PageHeader } from '@/ui';
+import { Plus, Trash2 } from 'lucide-react';
+import { useMemo, useReducer, useState, type KeyboardEvent } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { ChordDiagram } from '@/features/chords/ChordDiagram';
+import type { Chord, ChordTypeId, Finger, PitchClass, StringIndex } from '@/model/types';
+import { useActions, useStore } from '@/store';
+import { selectChordById } from '@/store/selectors';
+import { CHORD_TYPES } from '@/theory/chordTypes';
+import { chordLongName } from '@/theory/chordName';
+import { formatPitchClass, ROW_ORDER_FROM_E } from '@/theory/notes';
+import { STANDARD_TUNING, stringNumber } from '@/theory/tuning';
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  NumberStepper,
+  PageHeader,
+  SegmentedControl,
+  Select,
+  TextInput,
+  useToast,
+} from '@/ui';
+import {
+  createEditorState,
+  editorReducer,
+  editorToChordFields,
+  MAX_BASE_FRET,
+  MAX_FRET,
+  shortcutToAction,
+  type EditorState,
+} from './editorReducer';
+import styles from './EditorPage.module.css';
+
+const ROOT_OPTIONS = ROW_ORDER_FROM_E.map((pc) => ({
+  value: String(pc),
+  label: formatPitchClass(pc),
+}));
+const TYPE_OPTIONS = CHORD_TYPES.map((t) => ({ value: t.id, label: t.label }));
+const FINGER_OPTIONS = [
+  { value: '', label: '–' },
+  { value: '1', label: '1' },
+  { value: '2', label: '2' },
+  { value: '3', label: '3' },
+  { value: '4', label: '4' },
+  { value: 'T', label: 'T' },
+];
+const STRING_OPTIONS = ([0, 1, 2, 3, 4, 5] as StringIndex[]).map((i) => ({
+  value: String(i),
+  label: `${stringNumber(i)} (${formatPitchClass(STANDARD_TUNING[i]!)})`,
+}));
+const STATE_OPTIONS = [
+  { value: 'muted', label: 'x' },
+  { value: 'open', label: 'o' },
+  { value: 'fretted', label: 'fret' },
+] as const;
+
+const parseFinger = (v: string): Finger =>
+  v === 'T' ? 'T' : v ? (Number(v) as 1 | 2 | 3 | 4) : null;
+const fingerValue = (f: Finger) => (f === null ? '' : String(f));
 
 export function EditorPage() {
+  const { chordId } = useParams();
+  const [params] = useSearchParams();
+  const fromId = chordId ? decodeURIComponent(chordId) : params.get('from');
+  const source = useStore((s) => (fromId ? selectChordById(s, fromId) : undefined));
+
+  if (fromId && !source) {
+    return (
+      <>
+        <PageHeader title="Chord editor" />
+        <EmptyState message="Chord not found." />
+      </>
+    );
+  }
+  // Library chords are never edited directly: editing creates an own copy (FR-ED-17).
+  const editing = chordId && source?.source === 'own' ? source : undefined;
+  return <Editor key={fromId ?? 'new'} source={source} editing={editing} />;
+}
+
+function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
+  const [state, dispatch] = useReducer(editorReducer, source, (c) => createEditorState(c));
+  const [titleError, setTitleError] = useState<string | undefined>();
+  const actions = useActions();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const v = state.voicing;
+
+  const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/library'));
+
+  const save = () => {
+    const fields = editorToChordFields(state);
+    if (!fields.title) {
+      setTitleError('Enter a title.');
+      return;
+    }
+    if (editing) {
+      actions.updateOwnChord({ ...editing, ...fields });
+      goBack();
+      toast({ message: 'Chord saved.' });
+      return;
+    }
+    const id = actions.addOwnChord(fields);
+    goBack();
+    toast({
+      message: 'Chord saved.',
+      action: { label: 'Add to My Chords', onClick: () => actions.addToMyChords([id]) },
+    });
+  };
+
+  const heading = editing
+    ? `Edit ${editing.title}`
+    : source
+      ? `New chord from ${source.title}`
+      : 'New chord';
+  const previewLabel = useMemo(
+    () => chordLongName(state.root, state.type),
+    [state.root, state.type],
+  );
+
   return (
     <>
-      <PageHeader title="Chord editor" />
-      <EmptyState message="Nothing here yet." />
+      <PageHeader title={heading} />
+      <div className={styles.layout}>
+        <div className={styles.diagramPane}>
+          <ChordDiagram
+            voicing={v}
+            label={previewLabel}
+            size="xl"
+            fluid
+            onFretClick={(string, fret) => dispatch({ type: 'clickFret', string, fret })}
+            onStringHeaderClick={(string) => dispatch({ type: 'toggleStringHeader', string })}
+          />
+          <p className={styles.hint}>
+            Click a fret to place or remove a dot. Click above a string for o / x.
+          </p>
+        </div>
+
+        <div className={styles.form}>
+          <div className={styles.row}>
+            <TextInput
+              className={styles.titleInput}
+              label="Title"
+              value={state.title}
+              error={titleError}
+              placeholder="e.g. D7sus4"
+              onChange={(e) => {
+                setTitleError(undefined);
+                dispatch({ type: 'setTitle', title: e.target.value });
+              }}
+            />
+            <Select
+              label="Root"
+              value={String(state.root)}
+              onChange={(r) => dispatch({ type: 'setRoot', root: Number(r) as PitchClass })}
+              options={ROOT_OPTIONS}
+            />
+            <Select
+              label="Type"
+              value={state.type}
+              onChange={(t) => dispatch({ type: 'setType', chordType: t as ChordTypeId })}
+              options={TYPE_OPTIONS}
+            />
+            <NumberStepper
+              label="Base fret"
+              value={v.baseFret}
+              min={1}
+              max={MAX_BASE_FRET}
+              onChange={(baseFret) => dispatch({ type: 'setBaseFret', baseFret })}
+            />
+          </div>
+
+          <StringsFieldset state={state} dispatch={dispatch} />
+          <BarresFieldset state={state} dispatch={dispatch} />
+
+          <fieldset className={styles.fieldset}>
+            <legend>Preview</legend>
+            <div className={styles.preview}>
+              <ChordDiagram voicing={v} label={previewLabel} size="sm" />
+              <span>{state.title || 'Untitled'}</span>
+            </div>
+          </fieldset>
+
+          <div className={styles.footer}>
+            <Button onClick={goBack}>Cancel</Button>
+            <Button variant="primary" onClick={save}>
+              Save
+            </Button>
+          </div>
+        </div>
+      </div>
     </>
+  );
+}
+
+type Dispatch = React.Dispatch<Parameters<typeof editorReducer>[1]>;
+
+function StringsFieldset({ state, dispatch }: { state: EditorState; dispatch: Dispatch }) {
+  const onRowKey = (e: KeyboardEvent, string: StringIndex) => {
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'SELECT') return;
+    const action = shortcutToAction(e.key, string);
+    if (action) {
+      e.preventDefault();
+      dispatch(action);
+    }
+  };
+  return (
+    <fieldset className={styles.fieldset}>
+      <legend>Strings</legend>
+      <div className={styles.strings}>
+        <span className={styles.colHead}>String</span>
+        <span className={styles.colHead}>State</span>
+        <span className={styles.colHead}>Fret</span>
+        <span className={styles.colHead}>Finger</span>
+        {state.voicing.strings.map((s, i) => {
+          const string = i as StringIndex;
+          const name = `String ${stringNumber(string)}`;
+          return (
+            <div
+              key={i}
+              className={styles.stringRow}
+              onKeyDown={(e) => onRowKey(e, string)}
+              role="group"
+              aria-label={name}
+            >
+              <span className={styles.stringLabel}>
+                {stringNumber(string)} ({formatPitchClass(STANDARD_TUNING[string]!)})
+              </span>
+              <SegmentedControl
+                label={`${name} state`}
+                hideLabel
+                value={s.kind}
+                onChange={(kind) => dispatch({ type: 'setStringState', string, kind })}
+                options={STATE_OPTIONS}
+              />
+              <input
+                className={styles.small}
+                type="number"
+                min={1}
+                max={MAX_FRET}
+                aria-label={`${name} fret`}
+                disabled={s.kind !== 'fretted'}
+                value={s.kind === 'fretted' ? s.fret : ''}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  if (e.target.value !== '' && !Number.isNaN(n))
+                    dispatch({ type: 'setStringFret', string, fret: n });
+                }}
+              />
+              <select
+                className={styles.small}
+                aria-label={`${name} finger`}
+                disabled={s.kind !== 'fretted'}
+                value={s.kind === 'fretted' ? fingerValue(s.finger) : ''}
+                onChange={(e) =>
+                  dispatch({ type: 'setFinger', string, finger: parseFinger(e.target.value) })
+                }
+              >
+                {FINGER_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          );
+        })}
+      </div>
+      <p className={styles.shortcutHint}>
+        With a string's state focused: 1–4, T, 0 set the finger; X and O mute or open.
+      </p>
+    </fieldset>
+  );
+}
+
+function BarresFieldset({ state, dispatch }: { state: EditorState; dispatch: Dispatch }) {
+  const icon = { size: 16, strokeWidth: 1.75 };
+  return (
+    <fieldset className={styles.fieldset}>
+      <legend>Barres</legend>
+      <div className={styles.barres}>
+        {state.voicing.barres.map((b, index) => (
+          <div key={index} className={styles.barreRow}>
+            <NumberStepper
+              label="Fret"
+              value={b.fret}
+              min={1}
+              max={MAX_FRET}
+              onChange={(fret) => dispatch({ type: 'updateBarre', index, patch: { fret } })}
+            />
+            <Select
+              label="Finger"
+              value={fingerValue(b.finger)}
+              options={FINGER_OPTIONS}
+              onChange={(f) =>
+                dispatch({ type: 'updateBarre', index, patch: { finger: parseFinger(f) } })
+              }
+            />
+            <Select
+              label="From string"
+              value={String(b.firstString)}
+              options={STRING_OPTIONS}
+              onChange={(x) =>
+                dispatch({
+                  type: 'updateBarre',
+                  index,
+                  patch: { firstString: Number(x) as StringIndex },
+                })
+              }
+            />
+            <Select
+              label="To string"
+              value={String(b.lastString)}
+              options={STRING_OPTIONS}
+              onChange={(x) =>
+                dispatch({
+                  type: 'updateBarre',
+                  index,
+                  patch: { lastString: Number(x) as StringIndex },
+                })
+              }
+            />
+            <IconButton
+              aria-label={`Remove barre ${index + 1}`}
+              icon={<Trash2 {...icon} />}
+              onClick={() => dispatch({ type: 'removeBarre', index })}
+            />
+          </div>
+        ))}
+        <div>
+          <Button
+            size="sm"
+            icon={<Plus {...icon} />}
+            onClick={() => dispatch({ type: 'addBarre' })}
+          >
+            Add barre
+          </Button>
+        </div>
+      </div>
+    </fieldset>
   );
 }

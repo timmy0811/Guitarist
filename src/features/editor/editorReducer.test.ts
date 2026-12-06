@@ -108,7 +108,11 @@ describe('editorReducer', () => {
     );
     expect(s.voicing.barres).toEqual([{ fret: 3, finger: 1, firstString: 0, lastString: 5 }]);
     expect(text(s)).toBe('3 3 3 3 3 3');
-    s = run(s, { type: 'updateBarre', index: 0, patch: { fret: 1, firstString: 5, lastString: 4 } });
+    s = run(s, {
+      type: 'updateBarre',
+      index: 0,
+      patch: { fret: 1, firstString: 5, lastString: 4 },
+    });
     expect(s.voicing.barres[0]).toMatchObject({ fret: 1, firstString: 5, lastString: 4 });
     expect(s.voicing.baseFret).toBe(1);
     s = run(s, { type: 'updateBarre', index: 3, patch: { fret: 2 } });

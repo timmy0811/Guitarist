@@ -29,3 +29,4 @@
 | P6.2 | 2026-12-06 | substitution-groups.json (8 suggestions), ids verified by test |
 | P7.1 | 2026-12-06 | Library page: filters (root chips, type, beginner-first, search), Library + My creations, add/duplicate/edit/delete (lists affected items); filter unit tests + e2e |
 | P8.1 | 2026-12-06 | Editor reducer (title→root/type suggestion, dots, headers, fingers, barres with string coverage, auto base fret, shortcuts) with tests |
+| P8.2 | 2026-12-06 | Editor page: interactive diagram, title/root/type/base fret, per-string rows with shortcuts, barres, preview, save → toast with Add to My Chords; library chords always copied; e2e D7sus4 |
