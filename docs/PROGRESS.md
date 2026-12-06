@@ -42,3 +42,4 @@
 | P11.3 | 2026-12-06 | BeatIndicator |
 | P11.4 | 2026-12-06 | TapTempo (last 4 intervals, 2 s reset) |
 | P11.5 | 2026-12-06 | usePauseWhenHidden, useWakeLock; metronome demo in dev gallery |
+| P12.1 | 2026-12-06 | Pure sequence state (in order / random / shuffle, history with prev, seeded mulberry32) + createSequence iterator; tests incl. 10 000 random draws |
