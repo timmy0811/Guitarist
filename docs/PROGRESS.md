@@ -34,3 +34,5 @@
 | P9.2 | 2026-12-06 | Compact view |
 | P9.3 | 2026-12-06 | Toolbar (Grid/Compact, hide rows/columns, persisted), Add chord dialog, reusable multi-select ChordPicker |
 | P9.4 | 2026-12-06 | Chord detail (diagram, text, groups/substitutes, edit or duplicate, add to group/set, add/remove My Chords, unknown-id placeholder); e2e |
+| P10.1 | 2026-12-06 | Groups list dialog (My Chords toolbar), create/edit group dialog with picker, Add to group from chord detail |
+| P10.2 | 2026-12-06 | Group name markers on tiles, hover/focus highlights other members (accent outline); e2e C family |

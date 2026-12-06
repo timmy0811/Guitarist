@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Chord } from '@/model/types';
@@ -10,6 +10,7 @@ import { formatPitchClass } from '@/theory/notes';
 import { voicingToText } from '@/theory/voicing';
 import { Button, Dialog, EmptyState, PageHeader, SegmentedControl, Toggle, cx } from '@/ui';
 import { ChordDiagram } from './ChordDiagram';
+import { GroupsDialog } from '@/features/groups/GroupsDialog';
 import { ChordPicker } from './ChordPicker';
 import { defaultVoicing } from './chordUtils';
 import styles from './MyChords.module.css';
@@ -22,6 +23,25 @@ export function MyChordsPage() {
   const navigate = useNavigate();
   const [addOpen, setAddOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [groupsOpen, setGroupsOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  // Group markers (P10.2): numbered by group order; hover/focus highlights other members.
+  const groupsByChord = useMemo(() => {
+    const m = new Map<string, Array<{ index: number; name: string }>>();
+    doc.groups.forEach((g, index) => {
+      for (const id of g.chordIds) m.set(id, [...(m.get(id) ?? []), { index, name: g.name }]);
+    });
+    return m;
+  }, [doc.groups]);
+  const related = useMemo(() => {
+    if (!hovered) return new Set<string>();
+    const ids = new Set<string>();
+    for (const g of doc.groups)
+      if (g.chordIds.includes(hovered)) g.chordIds.forEach((id) => ids.add(id));
+    ids.delete(hovered);
+    return ids;
+  }, [hovered, doc.groups]);
 
   const chords = useMemo(() => selectMyChords({ doc, library }), [doc, library]);
   const voicingFor = useMemo(
@@ -40,9 +60,29 @@ export function MyChordsPage() {
     </Button>
   );
 
-  const renderTile = (c: Chord) => (
-    <ChordTile key={c.id} chord={c} voicingId={voicingFor.get(c.id)} />
-  );
+  const renderTile = (c: Chord) => {
+    const groups = groupsByChord.get(c.id);
+    return (
+      <ChordTile
+        key={c.id}
+        chord={c}
+        voicingId={voicingFor.get(c.id)}
+        related={related.has(c.id)}
+        onHover={(on) => setHovered((h) => (on ? c.id : h === c.id ? null : h))}
+        marks={
+          groups ? (
+            <span className={styles.groupMarks}>
+              {groups.map((g) => (
+                <span key={g.index} className={styles.groupMark} title={g.name}>
+                  {g.name}
+                </span>
+              ))}
+            </span>
+          ) : null
+        }
+      />
+    );
+  };
 
   return (
     <>
@@ -70,6 +110,12 @@ export function MyChordsPage() {
               checked={view.hideEmptyRows}
               onChange={(hideEmptyRows) => actions.updateMyChordsView({ hideEmptyRows })}
             />
+            <Button
+              icon={<Users size={16} strokeWidth={1.75} />}
+              onClick={() => setGroupsOpen(true)}
+            >
+              Groups
+            </Button>
             {view.mode === 'grid' ? (
               <Toggle
                 label="Hide empty columns"
@@ -118,6 +164,7 @@ export function MyChordsPage() {
           </button>
         </div>
       </Dialog>
+      <GroupsDialog open={groupsOpen} onClose={() => setGroupsOpen(false)} />
       <ChordPicker
         open={pickerOpen}
         title="Add chords to My Chords"
