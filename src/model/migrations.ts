@@ -37,9 +37,9 @@ function fillDefaults(raw: Record<string, unknown>): Record<string, unknown> {
     'practiceLog',
     'oneMinuteResults',
   ]) {
-    if (!Array.isArray(out[key])) out[key] = [];
+    if (out[key] === undefined) out[key] = [];
   }
-  if (!isObject(out.knownNotes)) out.knownNotes = { positions: [] };
+  if (out.knownNotes === undefined) out.knownNotes = { positions: [] };
   if (typeof out.revision !== 'number') out.revision = 0;
   if (typeof out.updatedAt !== 'string') out.updatedAt = new Date(0).toISOString();
 

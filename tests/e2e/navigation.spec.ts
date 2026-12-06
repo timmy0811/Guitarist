@@ -23,6 +23,7 @@ test('clicks through all tabs on desktop', async ({ page }) => {
 
 test('keyboard navigation reaches the tabs', async ({ page }) => {
   await page.goto('/#/chords');
+  await expect(page.getByRole('link', { name: 'My Chords' })).toBeVisible();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Library' })).toBeFocused();

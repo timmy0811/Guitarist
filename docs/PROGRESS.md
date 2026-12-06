@@ -13,3 +13,4 @@
 | P3.1 | 2026-12-06 | zod schemas mirroring the types, defaults, createEmptyDocument |
 | P3.2 | 2026-12-06 | migrate()/migrateWith() with version steps, default filling, newer-version guard |
 | P3.3 | 2026-12-06 | Zustand store (all entity actions, cascade delete, undo slot) + selectors incl. grid builder |
+| P3.4 | 2026-12-06 | IndexedDB adapter (unreadable data kept as backup), 300 ms autosave + flush on hide, hydration on startup; e2e reload test (temporary button on Songs) |
