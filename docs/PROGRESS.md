@@ -58,3 +58,4 @@
 | P16.1 | 2026-12-06 | Songs list (table on desktop, stacked rows on narrow), links open in new tab with noopener, chords joined with ·, delete with confirm, sorted by title; temporary dev button removed |
 | P16.2 | 2026-12-06 | Add song dialog: title + URL validation (http/https only, https:// auto-prefix), chord picker (Only my chords off), removable chips in chosen order; unit + e2e |
 | P17 | 2026-12-06 | Settings page: Appearance (theme), Practice defaults (used for new sets), Data, About (version from package.json); e2e |
+| P18.1 | 2026-12-06 | PWA: manifest, chord-box icons (192/512/maskable, apple-touch), registerType prompt with "Update available. [Reload]" toast, precache all assets; e2e offline reload |
