@@ -18,8 +18,8 @@ test('grid and compact views of My Chords', async ({ page }) => {
   await expect(grid.getByRole('rowheader')).toHaveText(['E', 'A', 'C']);
   await expect(grid.getByRole('columnheader')).toHaveText(['Root', 'Major', 'm', 'maj7']);
   const rowC = grid.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'C' }) });
-  await expect(rowC.getByRole('cell').nth(0).getByRole('link')).toHaveAccessibleName(/^C:/);
-  await expect(rowC.getByRole('cell').nth(2).getByRole('link')).toHaveAccessibleName(/^Cmaj7:/);
+  await expect(rowC.getByRole('cell').nth(0).getByRole('link')).toHaveAccessibleName(/^C :/);
+  await expect(rowC.getByRole('cell').nth(2).getByRole('link')).toHaveAccessibleName(/^Cmaj7 :/);
 
   await page.getByRole('switch', { name: 'Hide empty rows' }).click();
   await expect(grid.getByRole('rowheader')).toHaveCount(12);

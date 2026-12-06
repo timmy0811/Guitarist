@@ -28,3 +28,14 @@ export async function addSong(
     .click();
   await expect(page.getByRole('link', { name: new RegExp(`^${title}`) })).toBeVisible();
 }
+
+/** Imports a fixture through Settings → Import → Replace. */
+export async function importFixture(page: Page, name: 'small' | 'large') {
+  await page.goto('/#/settings');
+  await page.getByTestId('import-input').setInputFiles(`tests/fixtures/${name}.json`);
+  await page
+    .getByRole('dialog', { name: 'Import data' })
+    .getByRole('button', { name: 'Replace' })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Import data' })).toHaveCount(0);
+}

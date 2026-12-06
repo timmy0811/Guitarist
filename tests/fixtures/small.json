@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "updatedAt": "2026-12-06T12:00:00.000Z",
+  "ownChords": [
+    {
+      "id": "own:seed-0",
+      "source": "own",
+      "title": "C v1",
+      "root": 0,
+      "type": "maj",
+      "tuning": [40, 45, 50, 55, 59, 64],
+      "voicings": [
+        {
+          "id": "v1",
+          "strings": [
+            {
+              "kind": "muted"
+            },
+            {
+              "kind": "fretted",
+              "fret": 3,
+              "finger": 3
+            },
+            {
+              "kind": "fretted",
+              "fret": 2,
+              "finger": 2
+            },
+            {
+              "kind": "open"
+            },
+            {
+              "kind": "fretted",
+              "fret": 1,
+              "finger": 1
+            },
+            {
+              "kind": "open"
+            }
+          ],
+          "barres": [],
+          "baseFret": 1
+        }
+      ],
+      "defaultVoicingId": "v1",
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "id": "own:seed-1",
+      "source": "own",
+      "title": "D v1",
+      "root": 2,
+      "type": "maj",
+      "tuning": [40, 45, 50, 55, 59, 64],
+      "voicings": [
+        {
+          "id": "v1",
+          "strings": [
+            {
+              "kind": "muted"
+            },
+            {
+              "kind": "muted"
+            },
+            {
+              "kind": "open"
+            },
+            {
+              "kind": "fretted",
+              "fret": 2,
+              "finger": 1
+            },
+            {
+              "kind": "fretted",
+              "fret": 3,
+              "finger": 3
+            },
+            {
+              "kind": "fretted",
+              "fret": 2,
+              "finger": 2
+            }
+          ],
+          "barres": [],
+          "baseFret": 1
+        }
+      ],
+      "defaultVoicingId": "v1",
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
+    }
+  ],
+  "myChords": [
+    {
+      "chordId": "lib:C-maj",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-maj",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:E-maj",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:G-maj",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-maj",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-min",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-min",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:E-min",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-7",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:B-7",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:C-7",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-7",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:E-7",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:G-7",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-m7",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-m7",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:E-m7",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:B-m7",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:C-maj7",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-maj7",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:F-maj7",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:G-maj7",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-maj7",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-sus2",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-sus4",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-sus2",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-sus4",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:E-sus4",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:C-add9",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-7sus4",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-7sus4",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:E-7sus4",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:G-6",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:C-6",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-6",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:E-5",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:A-5",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:D-5",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:G-5",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:C-5",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:C-aug",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:F-maj",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:F-min",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:Fs-min",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:As-maj",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:B-min",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:B-maj",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:C-min",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:Cs-min",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "lib:G-min",
+      "status": "comfortable",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "own:seed-0",
+      "status": "mastered",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "chordId": "own:seed-1",
+      "status": "learning",
+      "learnedAt": "2026-12-06T12:00:00.000Z"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g1",
+      "name": "C family",
+      "chordIds": ["lib:C-maj", "lib:C-maj7", "lib:C-add9"]
+    }
+  ],
+  "knownNotes": {
+    "positions": [
+      {
+        "string": 0,
+        "fret": 0
+      },
+      {
+        "string": 0,
+        "fret": 1
+      },
+      {
+        "string": 0,
+        "fret": 3
+      },
+      {
+        "string": 0,
+        "fret": 5
+      },
+      {
+        "string": 0,
+        "fret": 7
+      },
+      {
+        "string": 0,
+        "fret": 8
+      },
+      {
+        "string": 0,
+        "fret": 10
+      },
+      {
+        "string": 0,
+        "fret": 12
+      }
+    ]
+  },
+  "practiceSets": [
+    {
+      "id": "set-0",
+      "kind": "chords",
+      "title": "Set 1",
+      "orderMode": "inOrder",
+      "items": [
+        {
+          "id": "set-0-0",
+          "chordId": "lib:C-maj"
+        },
+        {
+          "id": "set-0-1",
+          "chordId": "lib:D-maj"
+        },
+        {
+          "id": "set-0-2",
+          "chordId": "lib:E-maj"
+        },
+        {
+          "id": "set-0-3",
+          "chordId": "lib:G-maj"
+        },
+        {
+          "id": "set-0-4",
+          "chordId": "lib:A-maj"
+        },
+        {
+          "id": "set-0-5",
+          "chordId": "lib:A-min"
+        },
+        {
+          "id": "set-0-6",
+          "chordId": "lib:D-min"
+        },
+        {
+          "id": "set-0-7",
+          "chordId": "lib:E-min"
+        }
+      ],
+      "settings": {
+        "metronomeOn": true,
+        "bpm": 60,
+        "timeSignature": "4/4",
+        "accentFirstBeat": true,
+        "sound": "click",
+        "volume": 0.8,
+        "changeEvery": {
+          "amount": 1,
+          "unit": "bars"
+        },
+        "advance": "auto",
+        "countIn": true,
+        "showNext": true,
+        "hideCurrentDiagram": false,
+        "hideNextDiagram": false,
+        "revealOnTap": true,
+        "revealAutomatically": false,
+        "sessionLength": {
+          "kind": "unlimited"
+        },
+        "capo": 0,
+        "substitutionMode": false
+      },
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "id": "set-1",
+      "kind": "chords",
+      "title": "Set 2",
+      "orderMode": "random",
+      "items": [
+        {
+          "id": "set-1-0",
+          "chordId": "lib:E-min"
+        },
+        {
+          "id": "set-1-1",
+          "chordId": "lib:A-7"
+        },
+        {
+          "id": "set-1-2",
+          "chordId": "lib:B-7"
+        },
+        {
+          "id": "set-1-3",
+          "chordId": "lib:C-7"
+        },
+        {
+          "id": "set-1-4",
+          "chordId": "lib:D-7"
+        },
+        {
+          "id": "set-1-5",
+          "chordId": "lib:E-7"
+        },
+        {
+          "id": "set-1-6",
+          "chordId": "lib:G-7"
+        },
+        {
+          "id": "set-1-7",
+          "chordId": "lib:A-m7"
+        }
+      ],
+      "settings": {
+        "metronomeOn": true,
+        "bpm": 60,
+        "timeSignature": "4/4",
+        "accentFirstBeat": true,
+        "sound": "click",
+        "volume": 0.8,
+        "changeEvery": {
+          "amount": 1,
+          "unit": "bars"
+        },
+        "advance": "auto",
+        "countIn": true,
+        "showNext": true,
+        "hideCurrentDiagram": false,
+        "hideNextDiagram": false,
+        "revealOnTap": true,
+        "revealAutomatically": false,
+        "sessionLength": {
+          "kind": "unlimited"
+        },
+        "capo": 0,
+        "substitutionMode": false
+      },
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
+    }
+  ],
+  "songs": [
+    {
+      "id": "song-0",
+      "title": "Song 001",
+      "url": "https://example.com/song/1",
+      "chordIds": ["lib:C-maj", "lib:D-maj", "lib:E-maj", "lib:G-maj"],
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "id": "song-1",
+      "title": "Song 002",
+      "url": "https://example.com/song/2",
+      "chordIds": ["lib:D-maj", "lib:E-maj", "lib:G-maj", "lib:A-maj"],
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
+    },
+    {
+      "id": "song-2",
+      "title": "Song 003",
+      "url": "https://example.com/song/3",
+      "chordIds": ["lib:E-maj", "lib:G-maj", "lib:A-maj", "lib:A-min"],
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
+    }
+  ],
+  "practiceLog": [],
+  "oneMinuteResults": [],
+  "settings": {
+    "theme": "system",
+    "leftHanded": false,
+    "diagramOrientation": "vertical",
+    "showFingerNumbers": true,
+    "defaultPractice": {
+      "metronomeOn": true,
+      "bpm": 60,
+      "timeSignature": "4/4",
+      "accentFirstBeat": true,
+      "sound": "click",
+      "volume": 0.8,
+      "changeEvery": {
+        "amount": 1,
+        "unit": "bars"
+      },
+      "advance": "auto",
+      "countIn": true,
+      "showNext": true,
+      "hideCurrentDiagram": false,
+      "hideNextDiagram": false,
+      "revealOnTap": true,
+      "revealAutomatically": false,
+      "sessionLength": {
+        "kind": "unlimited"
+      },
+      "capo": 0,
+      "substitutionMode": false
+    },
+    "allChordsPractice": {
+      "metronomeOn": true,
+      "bpm": 60,
+      "timeSignature": "4/4",
+      "accentFirstBeat": true,
+      "sound": "click",
+      "volume": 0.8,
+      "changeEvery": {
+        "amount": 1,
+        "unit": "bars"
+      },
+      "advance": "auto",
+      "countIn": true,
+      "showNext": true,
+      "hideCurrentDiagram": false,
+      "hideNextDiagram": false,
+      "revealOnTap": true,
+      "revealAutomatically": false,
+      "sessionLength": {
+        "kind": "unlimited"
+      },
+      "capo": 0,
+      "substitutionMode": false,
+      "statusFilter": []
+    },
+    "allNotesPractice": {
+      "metronomeOn": true,
+      "bpm": 60,
+      "timeSignature": "4/4",
+      "accentFirstBeat": true,
+      "sound": "click",
+      "volume": 0.8,
+      "changeEvery": {
+        "amount": 2,
+        "unit": "bars"
+      },
+      "advance": "auto",
+      "countIn": true,
+      "showNext": false,
+      "hideCurrentDiagram": true,
+      "hideNextDiagram": true,
+      "revealOnTap": true,
+      "revealAutomatically": true,
+      "sessionLength": {
+        "kind": "unlimited"
+      },
+      "capo": 0,
+      "substitutionMode": false,
+      "noteType": "findNote"
+    },
+    "myChordsView": {
+      "mode": "grid",
+      "hideEmptyRows": true,
+      "hideEmptyColumns": true
+    }
+  }
+}

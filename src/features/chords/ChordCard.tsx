@@ -19,17 +19,17 @@ export function ChordCard({
 }) {
   return (
     <div className={styles.card}>
-      <Link
-        to={`/chords/${encodeURIComponent(chord.id)}`}
-        className={styles.link}
-        aria-label={`${chord.title}: ${voicingToText(defaultVoicing(chord))}`}
-      >
+      <Link to={`/chords/${encodeURIComponent(chord.id)}`} className={styles.link}>
         <ChordDiagram
+          decorative
           voicing={defaultVoicing(chord)}
           label={chordLongName(chord.root, chord.type)}
           size="sm"
         />
-        <span className={styles.title}>{chord.title}</span>
+        <span className={styles.title}>
+          {chord.title}
+          <span className="visually-hidden">: {voicingToText(defaultVoicing(chord))}</span>
+        </span>
       </Link>
       <span className={styles.meta}>
         {inMyChords ? (

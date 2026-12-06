@@ -30,6 +30,8 @@ export interface ChordDiagramProps {
   className?: string;
   /** Fill the container width instead of a fixed size. */
   fluid?: boolean;
+  /** Hide from assistive tech (inside a link/button that already names the chord and fingering). */
+  decorative?: boolean;
 }
 
 function renderShape(s: Shape, i: number, props: ChordDiagramProps) {
@@ -163,8 +165,9 @@ export const ChordDiagramView = memo(function ChordDiagramView(props: ChordDiagr
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       width={props.fluid ? '100%' : layout.width * scale}
       height={props.fluid ? undefined : layout.height * scale}
-      role="img"
-      aria-label={ariaName}
+      role={props.decorative ? undefined : 'img'}
+      aria-label={props.decorative ? undefined : ariaName}
+      aria-hidden={props.decorative ? true : undefined}
     >
       {layout.shapes.map((s, i) => renderShape(s, i, props))}
     </svg>

@@ -4,6 +4,19 @@
 
 - **P4.3 data file:** two Chromium profiles pointing at the same file on a shared folder: (1) change in A appears in B after focusing B; (2) edits in both before sync → conflict dialog; (3) unplug the share → "Not saved to file", plug in → recovers.
 - **P11 metronome:** listen at 60 and 200 BPM for 5 min each in `#/dev/ui` (dev server) while switching routes in another window; no audible drift or stutter. (Automated: 10 beats in 5 s at 120 BPM in headless Chromium.)
+- **P18.2 Lighthouse:** not run here. The same checks are automated instead (see the P18.2 checklist below). Optionally run Lighthouse in Chrome DevTools on `npm run build && npm run preview` to confirm "installable" and an Accessibility score ≥ 95.
+- **Keyboard-only walkthrough:** the key flows are covered by e2e tests (navigation, set reordering, session shortcuts, fretboard buttons, dialogs). A full manual pass of every page is still recommended.
+
+## P18.2 checklist (2026-12-06)
+
+| Check | Result |
+|-------|--------|
+| axe (WCAG 2.1 A/AA, incl. colour contrast) on all 10 pages, light and dark | 0 violations (`tests/e2e/quality.spec.ts`) |
+| Console errors/warnings on all pages, both themes | none |
+| Horizontal page scroll at 375 / 768 / 1280 / 1920 px | none on any page |
+| Large data (200 chords, 50 sets, 100 songs; `tests/fixtures/large.json`) | startup 236 ms (< 2 s), worst frame while scrolling 23 ms |
+| PWA | manifest + icons + service worker, works offline after first load (`tests/e2e/pwa.spec.ts`) |
+| Style rules (§4) | screenshots checked in both themes: borders, no shadows except dialogs/toasts, no gradients, sentence-case labels, one primary per view |
 
 ## Steps
 | Step | Date | Summary |
@@ -59,3 +72,4 @@
 | P16.2 | 2026-12-06 | Add song dialog: title + URL validation (http/https only, https:// auto-prefix), chord picker (Only my chords off), removable chips in chosen order; unit + e2e |
 | P17 | 2026-12-06 | Settings page: Appearance (theme), Practice defaults (used for new sets), Data, About (version from package.json); e2e |
 | P18.1 | 2026-12-06 | PWA: manifest, chord-box icons (192/512/maskable, apple-touch), registerType prompt with "Update available. [Reload]" toast, precache all assets; e2e offline reload |
+| P18.2 | 2026-12-06 | Quality pass: axe + console + overflow e2e for all pages/themes/widths, fixtures generator (scripts/make-fixtures.mjs) and performance e2e; fixed label/name mismatches (decorative diagrams in links), jest-dom pinned to 6 (v8 needs Vitest 4) |

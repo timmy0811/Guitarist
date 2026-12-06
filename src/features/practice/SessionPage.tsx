@@ -337,7 +337,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
           onClick={() => dispatch({ type: 'PREV' })}
           aria-label="Previous"
         >
-          <span className={styles.btnLabel}>Prev</span>
+          <span className={styles.btnLabel}>Previous</span>
         </Button>
         {running ? (
           <Button
@@ -366,7 +366,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
           size="lg"
           icon={<ChevronRight {...icon} />}
           onClick={() => dispatch({ type: 'NEXT' })}
-          aria-label="Next item"
+          aria-label="Next"
         >
           <span className={styles.btnLabel}>Next</span>
         </Button>

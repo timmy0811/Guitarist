@@ -197,14 +197,21 @@ export function ChordTile({
     <Link
       to={`/chords/${encodeURIComponent(chord.id)}`}
       className={cx(styles.tile, related && styles.related)}
-      aria-label={`${chord.title}: ${voicingToText(v)}`}
       onMouseEnter={() => onHover?.(true)}
       onMouseLeave={() => onHover?.(false)}
       onFocus={() => onHover?.(true)}
       onBlur={() => onHover?.(false)}
     >
-      <ChordDiagram voicing={v} label={chordLongName(chord.root, chord.type)} size="sm" />
-      <span className={styles.tileTitle}>{chord.title}</span>
+      <ChordDiagram
+        decorative
+        voicing={v}
+        label={chordLongName(chord.root, chord.type)}
+        size="sm"
+      />
+      <span className={styles.tileTitle}>
+        {chord.title}
+        <span className="visually-hidden">: {voicingToText(v)}</span>
+      </span>
       {marks}
     </Link>
   );

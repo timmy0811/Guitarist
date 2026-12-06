@@ -77,6 +77,7 @@ function PickerDialog({
               />
             ) : null}
             <ChordDiagram
+              decorative
               voicing={defaultVoicing(c)}
               label={chordLongName(c.root, c.type)}
               size="xs"
