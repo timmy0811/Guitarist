@@ -180,5 +180,3 @@ export function UiGallery({ extra }: { extra?: (theme: 'light' | 'dark') => Reac
     </div>
   );
 }
-
-export default UiGallery;
