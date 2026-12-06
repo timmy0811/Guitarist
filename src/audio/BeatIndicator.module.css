@@ -1,0 +1,34 @@
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  background: transparent;
+  transition: background-color 60ms linear;
+}
+
+.first {
+  width: 18px;
+  height: 18px;
+}
+
+.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.large .dot {
+  width: 16px;
+  height: 16px;
+}
+
+.large .first {
+  width: 24px;
+  height: 24px;
+}

@@ -3,6 +3,7 @@
 ## Manual checks pending
 
 - **P4.3 data file:** two Chromium profiles pointing at the same file on a shared folder: (1) change in A appears in B after focusing B; (2) edits in both before sync → conflict dialog; (3) unplug the share → "Not saved to file", plug in → recovers.
+- **P11 metronome:** listen at 60 and 200 BPM for 5 min each in `#/dev/ui` (dev server) while switching routes in another window; no audible drift or stutter. (Automated: 10 beats in 5 s at 120 BPM in headless Chromium.)
 
 ## Steps
 | Step | Date | Summary |
@@ -36,3 +37,8 @@
 | P9.4 | 2026-12-06 | Chord detail (diagram, text, groups/substitutes, edit or duplicate, add to group/set, add/remove My Chords, unknown-id placeholder); e2e |
 | P10.1 | 2026-12-06 | Groups list dialog (My Chords toolbar), create/edit group dialog with picker, Add to group from chord detail |
 | P10.2 | 2026-12-06 | Group name markers on tiles, hover/focus highlights other members (accent outline); e2e C family |
+| P11.1 | 2026-12-06 | AudioContext manager, pure click rendering (click/wood/beep, accent) cached as AudioBuffers |
+| P11.2 | 2026-12-06 | Pure BeatScheduler (fake-clock tests: spacing, no duplicates, tempo change from next beat) + Metronome with Worker ticker and rAF dispatcher |
+| P11.3 | 2026-12-06 | BeatIndicator |
+| P11.4 | 2026-12-06 | TapTempo (last 4 intervals, 2 s reset) |
+| P11.5 | 2026-12-06 | usePauseWhenHidden, useWakeLock; metronome demo in dev gallery |
