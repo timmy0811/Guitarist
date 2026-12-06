@@ -27,3 +27,4 @@
 | P5.2 | 2026-12-06 | Diagram gallery in #/dev/ui (C, G, F, Bm 2fr, A7sus4 5fr, mirrored, horizontal, sizes, both themes); visually checked |
 | P6.1 | 2026-12-06 | 50 library chords (JSON) with zod loader; correctness test per voicing (notes, span ≤ 4, fingers, title parse, barres) |
 | P6.2 | 2026-12-06 | substitution-groups.json (8 suggestions), ids verified by test |
+| P7.1 | 2026-12-06 | Library page: filters (root chips, type, beginner-first, search), Library + My creations, add/duplicate/edit/delete (lists affected items); filter unit tests + e2e |
