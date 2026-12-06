@@ -48,3 +48,7 @@
 | P13.1 | 2026-12-06 | Practice overview: Chords/Notes sections, built-in All … random with settings dialog, user sets with start/edit/duplicate/delete |
 | P13.2 | 2026-12-06 | Set editor: title, order mode, dnd-kit list (keyboard reorder, announcements), duplicates allowed, picker with Only my chords (default on) |
 | P13.3 | 2026-12-06 | PracticeSettingsPanel (metronome, BPM slider/stepper/tap, change interval, advance, show next, hide diagrams, reveal); e2e Grade 1 |
+| P14.1 | 2026-12-06 | Session screen: large name + diagram, next preview, top bar (beats, BPM ±, time, counter/round), bottom controls (≥ 44 px, icon-only < 600 px), reveal on tap |
+| P14.2 | 2026-12-06 | Wiring: metronome beats → reducer, pause when hidden, wake lock; fake metronome seam for e2e (window flag) |
+| P14.3 | 2026-12-06 | Keyboard: Space, arrows, PageUp/Down, ↑/↓ (Shift ±5), H, M, R, Esc; shortcuts dialog |
+| P14.4 | 2026-12-06 | Stop → practice log entry, tempo kept for the source, back to Practice; e2e (auto/manual/hidden/Esc + log) |

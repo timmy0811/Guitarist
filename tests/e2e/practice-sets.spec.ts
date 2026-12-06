@@ -21,10 +21,10 @@ test('create set Grade 1, reorder by keyboard, settings persist', async ({ page 
 
   // Move E up to the first position with the keyboard
   await page.getByRole('button', { name: 'Move E', exact: true }).focus();
-  await page.keyboard.press('Space');
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('Space');
+  for (const key of ['Space', 'ArrowUp', 'ArrowUp', 'Space']) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(150); // dnd-kit measures between moves
+  }
   await expect(list.getByRole('listitem')).toHaveText([/E/, /D/, /A/]);
 
   await page.getByRole('radio', { name: 'Shuffle' }).click();

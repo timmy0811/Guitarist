@@ -63,7 +63,7 @@ function createTicker(): Ticker {
  * a requestAnimationFrame loop dispatches beat events when their time is reached, so visuals and
  * chord changes line up with what you hear.
  */
-export class Metronome {
+export class Metronome implements MetronomeLike {
   private ctx: AudioContext | null = null;
   private gain: GainNode | null = null;
   private scheduler: BeatScheduler | null = null;
@@ -139,7 +139,9 @@ export class Metronome {
   /** Called from the rAF dispatcher for every beat as it sounds. Returns an unsubscribe function. */
   onBeat(cb: Listener): () => void {
     this.listeners.add(cb);
-    return () => this.listeners.delete(cb);
+    return () => {
+      this.listeners.delete(cb);
+    };
   }
 
   getQueue(): readonly BeatEvent[] {
@@ -175,5 +177,68 @@ export class Metronome {
   }
 }
 
+export interface MetronomeLike {
+  running: boolean;
+  start(opts: MetronomeOptions): Promise<void>;
+  stop(): void;
+  setBpm(bpm: number): void;
+  setVolume(volume: number): void;
+  setSilent(silent: boolean): void;
+  setSound(sound: ClickSound): void;
+  onBeat(cb: Listener): () => void;
+}
+
+/**
+ * Test double for end-to-end tests: no audio; beats are emitted by calling
+ * `window.__guitaristBeat()`. Enabled when `window.__GUITARIST_FAKE_METRONOME__` is set before load.
+ */
+export class FakeMetronome implements MetronomeLike {
+  running = false;
+  private listeners = new Set<Listener>();
+  private index = 0;
+  private beatsPerBar = 4;
+
+  constructor() {
+    (window as unknown as { __guitaristBeat: () => boolean }).__guitaristBeat = () => {
+      if (!this.running) return false;
+      const beatInBar = this.index % this.beatsPerBar;
+      const beat: BeatEvent = {
+        beatIndex: this.index,
+        barIndex: Math.floor(this.index / this.beatsPerBar),
+        beatInBar,
+        time: this.index,
+        accent: beatInBar === 0,
+      };
+      this.index += 1;
+      this.listeners.forEach((l) => l(beat));
+      return true;
+    };
+  }
+
+  async start(opts: MetronomeOptions) {
+    this.running = true;
+    this.index = 0;
+    this.beatsPerBar = opts.beatsPerBar;
+  }
+  stop() {
+    this.running = false;
+  }
+  setBpm() {}
+  setVolume() {}
+  setSilent() {}
+  setSound() {}
+  onBeat(cb: Listener) {
+    this.listeners.add(cb);
+    return () => {
+      this.listeners.delete(cb);
+    };
+  }
+}
+
+const useFake =
+  typeof window !== 'undefined' &&
+  (window as unknown as { __GUITARIST_FAKE_METRONOME__?: boolean }).__GUITARIST_FAKE_METRONOME__ ===
+    true;
+
 /** Shared instance for the app. */
-export const metronome = new Metronome();
+export const metronome: MetronomeLike = useFake ? new FakeMetronome() : new Metronome();

@@ -1,0 +1,95 @@
+import { expect, test, type Page } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __GUITARIST_FAKE_METRONOME__: boolean }).__GUITARIST_FAKE_METRONOME__ = true;
+  });
+});
+
+async function createSet(page: Page, opts: { manual?: boolean; hide?: boolean } = {}) {
+  await page.goto('/#/practice');
+  await page.getByRole('region', { name: 'Chords' }).getByRole('button', { name: 'New set' }).click();
+  await page.getByLabel('Title').fill('Test set');
+  await page.getByRole('button', { name: 'Add chords' }).click();
+  const picker = page.getByRole('dialog', { name: 'Add chords to the set' });
+  await picker.getByRole('switch', { name: 'Only my chords' }).click();
+  const lib = picker.getByRole('region', { name: 'Library' });
+  for (const n of ['D', 'A', 'E']) await lib.getByRole('button', { name: n, exact: true }).click();
+  await picker.getByRole('button', { name: 'Add 3 chords' }).click();
+  if (opts.manual) await page.getByRole('radio', { name: 'Manual' }).click();
+  if (opts.hide) await page.getByRole('switch', { name: 'Hide current diagram' }).click();
+  await page.getByRole('button', { name: 'Start' }).first().click();
+  await expect(page).toHaveURL(/#\/practice\/session/);
+}
+
+const beat = (page: Page, n = 1) =>
+  page.evaluate((count) => {
+    const w = window as unknown as { __guitaristBeat: () => boolean };
+    for (let i = 0; i < count; i++) w.__guitaristBeat();
+  }, n);
+
+const current = (page: Page) => page.getByTestId('current-name');
+
+test('auto mode advances every bar', async ({ page }) => {
+  await createSet(page);
+  await expect(current(page)).toHaveText('D');
+  await expect(page.getByTestId('next-name')).toHaveText('A');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await beat(page, 4);
+  await expect(current(page)).toHaveText('D');
+  await beat(page, 1);
+  await expect(current(page)).toHaveText('A');
+  await expect(page.getByRole('img', { name: 'Beat 1 of 4' })).toBeVisible();
+  await beat(page, 4);
+  await expect(current(page)).toHaveText('E');
+});
+
+test('manual mode advances on Space only', async ({ page }) => {
+  await createSet(page, { manual: true });
+  await page.keyboard.press('Space'); // start
+  await beat(page, 12);
+  await expect(current(page)).toHaveText('D');
+  await page.keyboard.press('Space');
+  await expect(current(page)).toHaveText('A');
+  await page.keyboard.press('ArrowLeft');
+  await expect(current(page)).toHaveText('D');
+  await page.keyboard.press('PageDown');
+  await expect(current(page)).toHaveText('A');
+});
+
+test('hidden diagrams show names only, R reveals', async ({ page }) => {
+  await createSet(page, { hide: true });
+  await expect(current(page)).toHaveText('D');
+  await expect(page.getByRole('img', { name: /^D major:/ })).toHaveCount(0);
+  await page.keyboard.press('r');
+  await expect(page.getByRole('img', { name: /^D major:/ })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('img', { name: /^A major:/ })).toHaveCount(0);
+  await page.keyboard.press('h');
+  await expect(page.getByRole('img', { name: /^A major:/ })).toBeVisible();
+});
+
+test('Esc ends the session and writes a log entry', async ({ page }) => {
+  await createSet(page);
+  await page.getByRole('button', { name: 'Start' }).click();
+  await beat(page, 9);
+  await expect(current(page)).toHaveText('E');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByText('61 BPM')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/practice$/);
+  await page.waitForTimeout(500);
+  const doc = await page.evaluate(
+    () =>
+      new Promise<{ practiceLog: Array<{ changes: number; bpm: number }> }>((resolve, reject) => {
+        const req = indexedDB.open('guitarist');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const get = req.result.transaction('kv').objectStore('kv').get('doc');
+          get.onsuccess = () => resolve(get.result);
+        };
+      }),
+  );
+  expect(doc.practiceLog).toHaveLength(1);
+  expect(doc.practiceLog[0]).toMatchObject({ changes: 2, bpm: 61 });
+});
