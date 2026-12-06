@@ -19,3 +19,7 @@ Contrast checked with the WCAG formula. Light-theme `--status-learning` `#b7791f
 - The plan lists "B♭"; per D3 (sharps only) the chord is titled **A♯** (id `lib:As-maj`). Sharp roots use `s` in ids (`lib:Fs-min`, `lib:Cs-min`).
 - The barre G is the second voicing (`barre`) of `lib:G-maj` rather than a separate chord.
 - Beginner order: the 8 Grade 1 chords in course order (D, A, E, Em, Am, Dm, C, G), then Fmaj7, the open 7ths, Cadd9, the sus chords, F and Bm. Sources (checked 2026-12-06): justinguitar.com/begin, justinguitar.com/guitar-lessons/the-8-essential-beginner-chord-grips-b1-701, justinguitar.com/modules/chords-for-beginners. The course pages confirm A/D first, then E, Em/Am, Dm, C and G. They don't confirm where Fmaj7 comes, so it is placed after the eight.
+
+## Barre field names (P8.1)
+
+The plan's `Barre { fromString, toString }` uses `toString`, which shadows `Object.prototype.toString`: partial patches like `{ fret: 2 }` don't type-check against `Partial<Barre>`, and string conversion of a barre would throw. Renamed to `firstString` / `lastString` (same meaning: string indices, any order). No data had been released yet, so no migration is needed.

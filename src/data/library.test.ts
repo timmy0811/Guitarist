@@ -88,8 +88,8 @@ describe('library chords', () => {
         if (s.kind === 'fretted') expect(s.fret).toBeGreaterThanOrEqual(v.baseFret);
       for (const b of v.barres) {
         for (
-          let i = Math.min(b.fromString, b.toString);
-          i <= Math.max(b.fromString, b.toString);
+          let i = Math.min(b.firstString, b.lastString);
+          i <= Math.max(b.firstString, b.lastString);
           i++
         ) {
           const s = v.strings[i]!;

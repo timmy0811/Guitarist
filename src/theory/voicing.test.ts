@@ -27,7 +27,7 @@ const G = voicingFrom('320003', '21---3');
 const Am = voicingFrom('x02210');
 const F = {
   ...voicingFrom('133211', '134211'),
-  barres: [{ fret: 1, finger: 1 as const, fromString: 0 as const, toString: 5 as const }],
+  barres: [{ fret: 1, finger: 1 as const, firstString: 0 as const, lastString: 5 as const }],
 };
 
 describe('voicing', () => {

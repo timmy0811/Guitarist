@@ -211,8 +211,8 @@
           {
             "fret": 3,
             "finger": 1,
-            "fromString": 0,
-            "toString": 5
+            "firstString": 0,
+            "lastString": 5
           }
         ],
         "baseFret": 3
@@ -752,8 +752,8 @@
           {
             "fret": 1,
             "finger": 1,
-            "fromString": 4,
-            "toString": 5
+            "firstString": 4,
+            "lastString": 5
           }
         ],
         "baseFret": 1
@@ -1580,8 +1580,8 @@
           {
             "fret": 2,
             "finger": 1,
-            "fromString": 2,
-            "toString": 5
+            "firstString": 2,
+            "lastString": 5
           }
         ],
         "baseFret": 1
@@ -1890,8 +1890,8 @@
           {
             "fret": 1,
             "finger": 1,
-            "fromString": 0,
-            "toString": 5
+            "firstString": 0,
+            "lastString": 5
           }
         ],
         "baseFret": 1
@@ -1948,8 +1948,8 @@
           {
             "fret": 1,
             "finger": 1,
-            "fromString": 0,
-            "toString": 5
+            "firstString": 0,
+            "lastString": 5
           }
         ],
         "baseFret": 1
@@ -2004,8 +2004,8 @@
           {
             "fret": 2,
             "finger": 1,
-            "fromString": 0,
-            "toString": 5
+            "firstString": 0,
+            "lastString": 5
           }
         ],
         "baseFret": 2
@@ -2058,8 +2058,8 @@
           {
             "fret": 1,
             "finger": 1,
-            "fromString": 1,
-            "toString": 5
+            "firstString": 1,
+            "lastString": 5
           }
         ],
         "baseFret": 1
@@ -2112,8 +2112,8 @@
           {
             "fret": 2,
             "finger": 1,
-            "fromString": 1,
-            "toString": 5
+            "firstString": 1,
+            "lastString": 5
           }
         ],
         "baseFret": 2
@@ -2168,8 +2168,8 @@
           {
             "fret": 2,
             "finger": 1,
-            "fromString": 1,
-            "toString": 5
+            "firstString": 1,
+            "lastString": 5
           }
         ],
         "baseFret": 2
@@ -2222,8 +2222,8 @@
           {
             "fret": 3,
             "finger": 1,
-            "fromString": 1,
-            "toString": 5
+            "firstString": 1,
+            "lastString": 5
           }
         ],
         "baseFret": 3
@@ -2276,8 +2276,8 @@
           {
             "fret": 4,
             "finger": 1,
-            "fromString": 1,
-            "toString": 5
+            "firstString": 1,
+            "lastString": 5
           }
         ],
         "baseFret": 4
@@ -2332,8 +2332,8 @@
           {
             "fret": 3,
             "finger": 1,
-            "fromString": 0,
-            "toString": 5
+            "firstString": 0,
+            "lastString": 5
           }
         ],
         "baseFret": 3

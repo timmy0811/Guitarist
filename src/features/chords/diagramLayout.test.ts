@@ -6,11 +6,11 @@ import { diagramLayout, GAP, type Shape } from './diagramLayout';
 const C = voicingFrom('x32010', '-32-1-');
 const F: Voicing = {
   ...voicingFrom('133211', '134211'),
-  barres: [{ fret: 1, finger: 1, fromString: 0, toString: 5 }],
+  barres: [{ fret: 1, finger: 1, firstString: 0, lastString: 5 }],
 };
 const Bm: Voicing = {
   ...voicingFrom('x24432', 'x13421', 2),
-  barres: [{ fret: 2, finger: 1, fromString: 1, toString: 5 }],
+  barres: [{ fret: 2, finger: 1, firstString: 1, lastString: 5 }],
 };
 
 const of = <T extends Shape['type']>(shapes: Shape[], type: T) =>

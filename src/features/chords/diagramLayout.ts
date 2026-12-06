@@ -201,8 +201,8 @@ export function diagramLayout(voicing: Voicing, opts: DiagramOptions = {}): Diag
   // Barres
   for (const b of voicing.barres) {
     if (!inWindow(b.fret)) continue;
-    const lo = Math.min(b.fromString, b.toString);
-    const hi = Math.max(b.fromString, b.toString);
+    const lo = Math.min(b.firstString, b.lastString);
+    const hi = Math.max(b.firstString, b.lastString);
     const [ax, ay] = pt(lo, fretCenter(b.fret));
     const [bx, by] = pt(hi, fretCenter(b.fret));
     const x = Math.min(ax, bx) - DOT_R;
@@ -224,8 +224,8 @@ export function diagramLayout(voicing: Voicing, opts: DiagramOptions = {}): Diag
     voicing.barres.some(
       (b) =>
         b.fret === fret &&
-        s >= Math.min(b.fromString, b.toString) &&
-        s <= Math.max(b.fromString, b.toString),
+        s >= Math.min(b.firstString, b.lastString) &&
+        s <= Math.max(b.firstString, b.lastString),
     );
 
   // Dots and o/x markers

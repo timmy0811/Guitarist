@@ -7,15 +7,15 @@ const C = voicingFrom('x32010', '-32-1-');
 const G = voicingFrom('320003', '21---3');
 const F: Voicing = {
   ...voicingFrom('133211', '134211'),
-  barres: [{ fret: 1, finger: 1, fromString: 0, toString: 5 }],
+  barres: [{ fret: 1, finger: 1, firstString: 0, lastString: 5 }],
 };
 const Bm: Voicing = {
   ...voicingFrom('x24432', '-13421', 2),
-  barres: [{ fret: 2, finger: 1, fromString: 1, toString: 5 }],
+  barres: [{ fret: 2, finger: 1, firstString: 1, lastString: 5 }],
 };
 const A7sus4: Voicing = {
   ...voicingFrom('575755', '131411', 5),
-  barres: [{ fret: 5, finger: 1, fromString: 0, toString: 5 }],
+  barres: [{ fret: 5, finger: 1, firstString: 0, lastString: 5 }],
 };
 
 const SIZES: DiagramSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];

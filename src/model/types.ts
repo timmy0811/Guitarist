@@ -26,8 +26,8 @@ export type StringState =
 export interface Barre {
   fret: number;
   finger: Finger;
-  fromString: StringIndex;
-  toString: StringIndex;
+  firstString: StringIndex;
+  lastString: StringIndex;
 }
 
 export type SixStrings = [

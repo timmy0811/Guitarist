@@ -73,7 +73,7 @@ export const VoicingSchema: z.ZodType<Voicing> = z.object({
   id: z.string().min(1),
   strings: z.tuple([stringState, stringState, stringState, stringState, stringState, stringState]),
   barres: z.array(
-    z.object({ fret: fret.min(1), finger, fromString: stringIndex, toString: stringIndex }),
+    z.object({ fret: fret.min(1), finger, firstString: stringIndex, lastString: stringIndex }),
   ),
   baseFret: z.number().int().min(1).max(24),
 });

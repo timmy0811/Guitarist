@@ -109,8 +109,8 @@ function ensureVisible(v: Voicing, fret: number): Voicing {
 
 /** Strings covered by a barre are fretted at least at the barre fret (sound comes from the strings). */
 function applyBarreCoverage(v: Voicing, b: Barre): Voicing {
-  const lo = Math.min(b.fromString, b.toString);
-  const hi = Math.max(b.fromString, b.toString);
+  const lo = Math.min(b.firstString, b.lastString);
+  const hi = Math.max(b.firstString, b.lastString);
   return withStrings(v, (s, i) => {
     if (i < lo || i > hi) return s;
     if (s.kind === 'fretted' && s.fret >= b.fret)
@@ -187,7 +187,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     }
     case 'addBarre': {
       const fret = lowestFret(v) ?? v.baseFret;
-      const barre: Barre = { fret, finger: 1, fromString: 0, toString: 5 };
+      const barre: Barre = { fret, finger: 1, firstString: 0, lastString: 5 };
       return updateVoicing(
         state,
         applyBarreCoverage({ ...v, barres: [...v.barres, barre] }, barre),
