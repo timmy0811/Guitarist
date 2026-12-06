@@ -1,6 +1,19 @@
 import type { PitchClass } from '@/model/types';
 
-export const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] as const;
+export const NOTE_NAMES = [
+  'C',
+  'C♯',
+  'D',
+  'D♯',
+  'E',
+  'F',
+  'F♯',
+  'G',
+  'G♯',
+  'A',
+  'A♯',
+  'B',
+] as const;
 
 /** Rows of the My Chords grid start at E (D4). */
 export const ROW_ORDER_FROM_E: PitchClass[] = [4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3];

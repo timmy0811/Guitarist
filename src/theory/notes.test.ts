@@ -52,7 +52,22 @@ describe('notes', () => {
 describe('chordTypes', () => {
   it('has the grid column order', () => {
     expect(CHORD_TYPES.map((t) => t.id)).toEqual([
-      'maj', 'min', '7', 'maj7', 'm7', 'sus2', 'sus4', '7sus4', 'add9', '6', 'm6', '9', 'dim', 'aug', '5', 'other',
+      'maj',
+      'min',
+      '7',
+      'maj7',
+      'm7',
+      'sus2',
+      'sus4',
+      '7sus4',
+      'add9',
+      '6',
+      'm6',
+      '9',
+      'dim',
+      'aug',
+      '5',
+      'other',
     ]);
     expect(chordTypeIndex('maj7')).toBe(3);
   });
