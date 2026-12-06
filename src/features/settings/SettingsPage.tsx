@@ -1,17 +1,52 @@
-import { PageHeader } from '@/ui';
+import { PracticeSettingsPanel } from '@/features/practice/PracticeSettingsPanel';
+import { useActions, useStore } from '@/store';
+import { PageHeader, SegmentedControl } from '@/ui';
 import { BackupSection } from './BackupSection';
 import { DataFileSection } from './DataFileSection';
 import styles from './Settings.module.css';
 
 export function SettingsPage() {
+  const settings = useStore((s) => s.doc.settings);
+  const actions = useActions();
   return (
     <>
       <PageHeader title="Settings" />
       <div className={styles.sections}>
+        <section className={styles.section} aria-labelledby="settings-appearance">
+          <h2 id="settings-appearance">Appearance</h2>
+          <SegmentedControl
+            label="Theme"
+            value={settings.theme}
+            onChange={(theme) => actions.updateSettings({ theme })}
+            options={[
+              { value: 'system', label: 'System' },
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+        </section>
+
+        <section className={styles.section} aria-labelledby="settings-practice">
+          <h2 id="settings-practice">Practice defaults</h2>
+          <p className={styles.notice}>Used for new practice sets.</p>
+          <PracticeSettingsPanel
+            kind="chords"
+            settings={settings.defaultPractice}
+            onChange={(patch) =>
+              actions.updateSettings({ defaultPractice: { ...settings.defaultPractice, ...patch } })
+            }
+          />
+        </section>
+
         <section className={styles.section} aria-labelledby="settings-data">
           <h2 id="settings-data">Data</h2>
           <DataFileSection />
           <BackupSection />
+        </section>
+
+        <section className={styles.section} aria-labelledby="settings-about">
+          <h2 id="settings-about">About</h2>
+          <p className={styles.notice}>Version {__APP_VERSION__}</p>
         </section>
       </div>
     </>
