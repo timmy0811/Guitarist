@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { addSong } from './helpers';
 
 test('export → reset → import restores data', async ({ page }) => {
   await page.goto('/#/songs');
-  await page.getByRole('button', { name: 'Add test song' }).click();
-  await page.getByRole('button', { name: 'Add test song' }).click();
-  await expect(page.getByText('Test song 2')).toBeVisible();
+  await addSong(page, 'Test song 1');
+  await addSong(page, 'Test song 2');
 
   await page.getByRole('link', { name: 'Settings' }).click();
   const downloadPromise = page.waitForEvent('download');
@@ -32,7 +32,7 @@ test('export → reset → import restores data', async ({ page }) => {
   await importDialog.getByRole('button', { name: 'Replace' }).click();
 
   await page.getByRole('link', { name: 'Songs' }).click();
-  await expect(page.getByText('Test song 2')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Test song 2/ })).toBeVisible();
 });
 
 test('invalid import shows an error', async ({ page }) => {

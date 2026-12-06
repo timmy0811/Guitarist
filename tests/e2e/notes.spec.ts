@@ -2,22 +2,37 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    (window as unknown as { __GUITARIST_FAKE_METRONOME__: boolean }).__GUITARIST_FAKE_METRONOME__ = true;
+    (window as unknown as { __GUITARIST_FAKE_METRONOME__: boolean }).__GUITARIST_FAKE_METRONOME__ =
+      true;
   });
 });
 
 // Natural notes on string 6, frets 0–12
-const FRETS: Record<string, number[]> = { E: [0, 12], F: [1], G: [3], A: [5], B: [7], C: [8], D: [10] };
+const FRETS: Record<string, number[]> = {
+  E: [0, 12],
+  F: [1],
+  G: [3],
+  A: [5],
+  B: [7],
+  C: [8],
+  D: [10],
+};
 
 test('quick select naturals on string 6 and practice "find the note"', async ({ page }) => {
   await page.goto('/#/notes');
   await expect(page.getByText('0 positions known')).toBeVisible();
   await page.getByRole('button', { name: 'Quick select…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Quick select' });
-  await expect(dialog.getByRole('button', { name: 'String 6 (E)' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByRole('button', { name: 'String 6 (E)' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await dialog.getByRole('button', { name: 'Add 8 positions' }).click();
   await expect(page.getByText('8 positions known')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'String 6, fret 3, G' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'String 6, fret 3, G' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   // Toggle one by click and back
   await page.getByRole('button', { name: 'String 5, fret 2, B' }).click();

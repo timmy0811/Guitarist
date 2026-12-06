@@ -55,3 +55,5 @@
 | P15.1 | 2026-12-06 | Fretboard: pure geometry (frets 0–15, inlays, mirror, vertical) + SVG with roving-tabindex position buttons ("String 5, fret 3, C") |
 | P15.2 | 2026-12-06 | Notes page: click to toggle known, Quick select dialog (strings, fret range, naturals only, add/replace), Clear, note names, count |
 | P15.3 | 2026-12-06 | Note sets pick positions on the fretboard; session shows the answer fretboard (hidden/revealed, auto reveal at half time); reveal is a real button; e2e naturals on string 6 |
+| P16.1 | 2026-12-06 | Songs list (table on desktop, stacked rows on narrow), links open in new tab with noopener, chords joined with ·, delete with confirm, sorted by title; temporary dev button removed |
+| P16.2 | 2026-12-06 | Add song dialog: title + URL validation (http/https only, https:// auto-prefix), chord picker (Only my chords off), removable chips in chosen order; unit + e2e |

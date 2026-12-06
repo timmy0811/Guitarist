@@ -2,13 +2,17 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    (window as unknown as { __GUITARIST_FAKE_METRONOME__: boolean }).__GUITARIST_FAKE_METRONOME__ = true;
+    (window as unknown as { __GUITARIST_FAKE_METRONOME__: boolean }).__GUITARIST_FAKE_METRONOME__ =
+      true;
   });
 });
 
 async function createSet(page: Page, opts: { manual?: boolean; hide?: boolean } = {}) {
   await page.goto('/#/practice');
-  await page.getByRole('region', { name: 'Chords' }).getByRole('button', { name: 'New set' }).click();
+  await page
+    .getByRole('region', { name: 'Chords' })
+    .getByRole('button', { name: 'New set' })
+    .click();
   await page.getByLabel('Title').fill('Test set');
   await page.getByRole('button', { name: 'Add chords' }).click();
   const picker = page.getByRole('dialog', { name: 'Add chords to the set' });

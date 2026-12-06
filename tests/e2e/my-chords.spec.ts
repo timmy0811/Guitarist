@@ -7,7 +7,10 @@ test('grid and compact views of My Chords', async ({ page }) => {
   await page.getByRole('button', { name: /From library/ }).click();
   const picker = page.getByRole('dialog', { name: 'Add chords to My Chords' });
   for (const name of ['C', 'Cmaj7', 'Am', 'Em']) {
-    await picker.getByRole('region', { name: 'Library' }).getByRole('button', { name, exact: true }).click();
+    await picker
+      .getByRole('region', { name: 'Library' })
+      .getByRole('button', { name, exact: true })
+      .click();
   }
   await picker.getByRole('button', { name: 'Add 4 chords' }).click();
 
