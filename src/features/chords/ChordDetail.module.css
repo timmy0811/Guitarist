@@ -13,6 +13,10 @@
 }
 
 .diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
   padding: var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -87,4 +91,11 @@
 .setMeta {
   color: var(--text-muted);
   font-size: var(--fs-sm);
+}
+
+.voicings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
 }

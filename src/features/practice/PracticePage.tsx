@@ -1,4 +1,4 @@
-import { Copy, Pencil, Play, Plus, RotateCcw, Settings2, Trash2 } from 'lucide-react';
+import { Copy, Music2, Pencil, Play, Plus, RotateCcw, Settings2, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { PracticeSet } from '@/model/types';
@@ -9,6 +9,7 @@ import { NOTE_TYPE_LABEL, NOTE_TYPE_OPTIONS, ORDER_LABEL, sessionUrl } from './o
 import styles from './Practice.module.css';
 import { PracticeSettingsPanel } from './PracticeSettingsPanel';
 import { lastPracticeSource } from './lastPractice';
+import { TuningDialog } from './TuningDialog';
 import { resolveSource } from '@/practice/source';
 import { selectChordMap } from '@/store/selectors';
 import { StatusFilter } from '@/features/status/StatusFilter';
@@ -29,6 +30,7 @@ export function PracticePage() {
     });
   };
   const [builtIn, setBuiltIn] = useState<'chords' | 'notes' | null>(null);
+  const [tuning, setTuning] = useState(false);
   const library = useStore((s) => s.library);
   // FR-PR-09: last finished session on this device, if it still has something to practice.
   const again = useMemo(() => {
@@ -110,17 +112,23 @@ export function PracticePage() {
       <PageHeader
         title="Practice"
         actions={
-          again ? (
-            <Button
-              variant="primary"
-              icon={<RotateCcw size={16} strokeWidth={1.75} />}
-              onClick={() => navigate(sessionUrl(again.source))}
-            >
-              Practice again: {again.title}
+          <>
+            <Button icon={<Music2 size={16} strokeWidth={1.75} />} onClick={() => setTuning(true)}>
+              Tuning
             </Button>
-          ) : undefined
+            {again ? (
+              <Button
+                variant="primary"
+                icon={<RotateCcw size={16} strokeWidth={1.75} />}
+                onClick={() => navigate(sessionUrl(again.source))}
+              >
+                Practice again: {again.title}
+              </Button>
+            ) : null}
+          </>
         }
       />
+      <TuningDialog open={tuning} onClose={() => setTuning(false)} />
       <section className={styles.section} aria-labelledby="practice-chords">
         <div className={styles.sectionHead}>
           <h2 id="practice-chords">Chords</h2>

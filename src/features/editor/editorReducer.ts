@@ -23,8 +23,23 @@ export interface EditorState {
   /** True once the user picked root/type by hand; title parsing then stops overwriting them. */
   rootTouched: boolean;
   typeTouched: boolean;
+  /** The voicing being edited; always also present (in sync) in `voicings`. */
   voicing: Voicing;
+  /** All voicings of the chord (FR-ED-15). */
+  voicings: Voicing[];
+  defaultVoicingId: string;
+  meta: ChordMeta;
 }
+
+/** Optional chord fields (FR-ED-14). Tags are edited as comma-separated text. */
+export interface ChordMeta {
+  notes: string;
+  difficulty: number | null;
+  tags: string;
+  origin: string;
+}
+
+const EMPTY_META: ChordMeta = { notes: '', difficulty: null, tags: '', origin: '' };
 
 export type EditorAction =
   | { type: 'setTitle'; title: string }
@@ -39,6 +54,11 @@ export type EditorAction =
   | { type: 'updateBarre'; index: number; patch: Partial<Barre> }
   | { type: 'removeBarre'; index: number }
   | { type: 'setBaseFret'; baseFret: number }
+  | { type: 'addVoicing' }
+  | { type: 'selectVoicing'; id: string }
+  | { type: 'removeVoicing'; id: string }
+  | { type: 'setDefaultVoicing'; id: string }
+  | { type: 'setMeta'; patch: Partial<ChordMeta> }
   | { type: 'reset'; state: EditorState };
 
 const OPEN: StringState = { kind: 'open' };
@@ -61,19 +81,37 @@ export function createEditorState(chord?: Chord, voicingId?: string): EditorStat
       rootTouched: false,
       typeTouched: false,
       voicing: emptyVoicing(),
+      voicings: [emptyVoicing()],
+      defaultVoicingId: 'v1',
+      meta: { ...EMPTY_META },
     };
   }
-  const v =
-    chord.voicings.find((x) => x.id === (voicingId ?? chord.defaultVoicingId)) ??
-    chord.voicings[0]!;
+  const voicings = structuredClone(chord.voicings);
+  const v = voicings.find((x) => x.id === (voicingId ?? chord.defaultVoicingId)) ?? voicings[0]!;
   return {
     title: chord.title,
     root: chord.root,
     type: chord.type,
     rootTouched: true,
     typeTouched: true,
-    voicing: structuredClone(v),
+    voicing: v,
+    voicings,
+    defaultVoicingId: voicings.some((x) => x.id === chord.defaultVoicingId)
+      ? chord.defaultVoicingId
+      : voicings[0]!.id,
+    meta: {
+      notes: chord.notes ?? '',
+      difficulty: chord.difficulty ?? null,
+      tags: (chord.tags ?? []).join(', '),
+      origin: chord.origin ?? '',
+    },
   };
+}
+
+/** Next free id of the form v<n>. */
+export function nextVoicingId(voicings: readonly Voicing[]): string {
+  const nums = voicings.map((v) => Number(/^v(\d+)$/.exec(v.id)?.[1] ?? 0));
+  return `v${Math.max(0, ...nums) + 1}`;
 }
 
 const clampInt = (n: number, min: number, max: number) =>
@@ -125,7 +163,11 @@ function lowestFret(v: Voicing): number | null {
 }
 
 function updateVoicing(state: EditorState, voicing: Voicing): EditorState {
-  return { ...state, voicing };
+  return {
+    ...state,
+    voicing,
+    voicings: state.voicings.map((x) => (x.id === voicing.id ? voicing : x)),
+  };
 }
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
@@ -209,6 +251,32 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return updateVoicing(state, { ...v, barres: v.barres.filter((_, i) => i !== action.index) });
     case 'setBaseFret':
       return updateVoicing(state, { ...v, baseFret: clampInt(action.baseFret, 1, MAX_BASE_FRET) });
+    case 'addVoicing': {
+      const fresh = { ...emptyVoicing(), id: nextVoicingId(state.voicings) };
+      return { ...state, voicing: fresh, voicings: [...state.voicings, fresh] };
+    }
+    case 'selectVoicing': {
+      const next = state.voicings.find((x) => x.id === action.id);
+      return next ? { ...state, voicing: next } : state;
+    }
+    case 'removeVoicing': {
+      if (state.voicings.length <= 1) return state;
+      const voicings = state.voicings.filter((x) => x.id !== action.id);
+      if (voicings.length === state.voicings.length) return state;
+      const defaultVoicingId =
+        state.defaultVoicingId === action.id ? voicings[0]!.id : state.defaultVoicingId;
+      const voicing =
+        state.voicing.id === action.id
+          ? (voicings.find((x) => x.id === defaultVoicingId) ?? voicings[0]!)
+          : state.voicing;
+      return { ...state, voicings, voicing, defaultVoicingId };
+    }
+    case 'setDefaultVoicing':
+      return state.voicings.some((x) => x.id === action.id)
+        ? { ...state, defaultVoicingId: action.id }
+        : state;
+    case 'setMeta':
+      return { ...state, meta: { ...state.meta, ...action.patch } };
     case 'reset':
       return action.state;
   }
@@ -216,13 +284,24 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 
 /** Builds the chord fields to save. Tuning is always standard (FR-ED-18). */
 export function editorToChordFields(state: EditorState) {
+  const tags = state.meta.tags
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const notes = state.meta.notes.trim();
+  const origin = state.meta.origin.trim();
+  const d = state.meta.difficulty;
   return {
     title: state.title.trim(),
     root: state.root,
     type: state.type,
     tuning: [...STANDARD_TUNING],
-    voicings: [state.voicing],
-    defaultVoicingId: state.voicing.id,
+    voicings: state.voicings,
+    defaultVoicingId: state.defaultVoicingId,
+    notes: notes || undefined,
+    difficulty: d !== null && d >= 1 && d <= 5 ? (d as 1 | 2 | 3 | 4 | 5) : undefined,
+    tags: tags.length ? tags : undefined,
+    origin: origin || undefined,
   };
 }
 

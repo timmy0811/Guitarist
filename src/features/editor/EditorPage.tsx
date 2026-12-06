@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Play, Plus, Star, Trash2 } from 'lucide-react';
+import { playChord } from '@/audio/guitarSynth';
 import { useMemo, useReducer, useState, type KeyboardEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ChordDiagram } from '@/features/chords/ChordDiagram';
@@ -17,9 +18,11 @@ import {
   PageHeader,
   SegmentedControl,
   Select,
+  TextArea,
   TextInput,
   useToast,
 } from '@/ui';
+import { voicingHints } from './hints';
 import {
   createEditorState,
   editorReducer,
@@ -112,6 +115,7 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
     : source
       ? `New chord from ${source.title}`
       : 'New chord';
+  const hints = useMemo(() => voicingHints(v), [v]);
   const previewLabel = useMemo(
     () => chordLongName(state.root, state.type),
     [state.root, state.type],
@@ -122,6 +126,7 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
       <PageHeader title={heading} back="/library" />
       <div className={styles.layout}>
         <div className={styles.diagramPane}>
+          <VoicingTabs state={state} dispatch={dispatch} />
           <ChordDiagram
             voicing={v}
             root={state.root}
@@ -134,6 +139,12 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
           <p className={styles.hint}>
             Click a fret to place or remove a dot. Click above a string for o / x.
           </p>
+          <Button
+            icon={<Play size={16} strokeWidth={1.75} />}
+            onClick={() => void playChord(v, STANDARD_TUNING)}
+          >
+            Play
+          </Button>
         </div>
 
         <div className={styles.form}>
@@ -173,6 +184,19 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
           <StringsFieldset state={state} dispatch={dispatch} />
           <BarresFieldset state={state} dispatch={dispatch} />
 
+          {hints.length ? (
+            <div className={styles.hints} role="status">
+              <strong>Check</strong>
+              <ul>
+                {hints.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <MetaFieldset state={state} dispatch={dispatch} />
+
           <fieldset className={styles.fieldset}>
             <legend>Preview</legend>
             <div className={styles.preview}>
@@ -194,6 +218,107 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
 }
 
 type Dispatch = React.Dispatch<Parameters<typeof editorReducer>[1]>;
+
+/** Voicing tab strip (FR-ED-15): select, add, remove, mark as default. */
+function VoicingTabs({ state, dispatch }: { state: EditorState; dispatch: Dispatch }) {
+  const many = state.voicings.length > 1;
+  return (
+    <div className={styles.voicingBar}>
+      <div className={styles.voicingTabs} role="group" aria-label="Voicings">
+        {state.voicings.map((x, i) => {
+          const isDefault = x.id === state.defaultVoicingId;
+          return (
+            <button
+              key={x.id}
+              type="button"
+              className={styles.voicingTab}
+              aria-pressed={x.id === state.voicing.id}
+              onClick={() => dispatch({ type: 'selectVoicing', id: x.id })}
+            >
+              Voicing {i + 1}
+              {isDefault && many ? (
+                <>
+                  <Star size={12} strokeWidth={2} aria-hidden="true" />
+                  <span className="visually-hidden"> (default)</span>
+                </>
+              ) : null}
+            </button>
+          );
+        })}
+        <IconButton
+          aria-label="Add voicing"
+          size="sm"
+          icon={<Plus size={16} strokeWidth={1.75} />}
+          onClick={() => dispatch({ type: 'addVoicing' })}
+        />
+      </div>
+      {many ? (
+        <div className={styles.voicingActions}>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={state.voicing.id === state.defaultVoicingId}
+            onClick={() => dispatch({ type: 'setDefaultVoicing', id: state.voicing.id })}
+          >
+            {state.voicing.id === state.defaultVoicingId ? 'Default voicing' : 'Make default'}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Trash2 size={14} strokeWidth={1.75} />}
+            onClick={() => dispatch({ type: 'removeVoicing', id: state.voicing.id })}
+          >
+            Remove voicing
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const DIFFICULTY_OPTIONS = [
+  { value: '', label: 'Not set' },
+  ...[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `${n} of 5` })),
+];
+
+/** Optional fields (FR-ED-14). */
+function MetaFieldset({ state, dispatch }: { state: EditorState; dispatch: Dispatch }) {
+  const m = state.meta;
+  const set = (patch: Partial<EditorState['meta']>) => dispatch({ type: 'setMeta', patch });
+  return (
+    <fieldset className={styles.fieldset}>
+      <legend>Details (optional)</legend>
+      <div className={styles.metaGrid}>
+        <TextArea
+          className={styles.metaWide}
+          label="Notes and tips"
+          rows={2}
+          value={m.notes}
+          placeholder="e.g. keep the thumb behind the neck"
+          onChange={(e) => set({ notes: e.target.value })}
+        />
+        <Select
+          label="Difficulty"
+          value={m.difficulty === null ? '' : String(m.difficulty)}
+          options={DIFFICULTY_OPTIONS}
+          onChange={(d) => set({ difficulty: d === '' ? null : Number(d) })}
+        />
+        <TextInput
+          label="Tags"
+          value={m.tags}
+          placeholder="comma separated"
+          onChange={(e) => set({ tags: e.target.value })}
+        />
+        <TextInput
+          label="Source"
+          value={m.origin}
+          placeholder="e.g. lesson 4"
+          onChange={(e) => set({ origin: e.target.value })}
+        />
+      </div>
+    </fieldset>
+  );
+}
 
 function StringsFieldset({ state, dispatch }: { state: EditorState; dispatch: Dispatch }) {
   const onRowKey = (e: KeyboardEvent, string: StringIndex) => {

@@ -403,6 +403,8 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
                   label={chordLongName(nxt.chord.root, nxt.chord.type)}
                   size="xl"
                   fluid
+                  playable
+                  capo={capo}
                 />
               ) : null}
             </section>
@@ -643,6 +645,8 @@ function CurrentItem({
             label={chordLongName(item.chord.root, item.chord.type)}
             size="xl"
             fluid
+            playable
+            capo={capo}
           />
         ) : canReveal ? (
           <Button variant="ghost" onClick={onReveal}>

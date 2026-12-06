@@ -53,7 +53,7 @@ export function ChordDetailPage() {
       </>
     );
   }
-  return <Detail chord={chord} inMine={inMine} />;
+  return <Detail key={chord.id} chord={chord} inMine={inMine} />;
 }
 
 function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
@@ -73,7 +73,10 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
   );
   const [setDialog, setSetDialog] = useState(false);
   const [groupDialog, setGroupDialog] = useState(false);
-  const v = defaultVoicing(chord, entry?.voicingId);
+  const pinned = defaultVoicing(chord, entry?.voicingId);
+  const [shownId, setShownId] = useState(pinned.id);
+  const v = chord.voicings.find((x) => x.id === shownId) ?? pinned;
+  const multi = chord.voicings.length > 1;
   const longName = chordLongName(chord.root, chord.type);
 
   return (
@@ -87,7 +90,38 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
             tuning={chord.tuning}
             label={longName}
             size="lg"
+            playable
           />
+          {multi ? (
+            <div className={styles.voicings}>
+              <SegmentedControl
+                label="Voicing"
+                value={v.id}
+                onChange={setShownId}
+                options={chord.voicings.map((x, i) => ({
+                  value: x.id,
+                  label: x.id === chord.defaultVoicingId ? `${i + 1} (default)` : String(i + 1),
+                }))}
+              />
+              {entry ? (
+                v.id === pinned.id ? (
+                  <span className="muted">Used in My Chords</span>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      actions.setMyChordVoicing(
+                        chord.id,
+                        v.id === chord.defaultVoicingId ? undefined : v.id,
+                      )
+                    }
+                  >
+                    Use in My Chords
+                  </Button>
+                )
+              ) : null}
+            </div>
+          ) : null}
         </div>
         <div className={styles.info}>
           <dl className={styles.facts}>
@@ -122,6 +156,24 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
               <>
                 <dt>Notes</dt>
                 <dd>{chord.notes}</dd>
+              </>
+            ) : null}
+            {chord.difficulty ? (
+              <>
+                <dt>Difficulty</dt>
+                <dd>{chord.difficulty} of 5</dd>
+              </>
+            ) : null}
+            {chord.tags?.length ? (
+              <>
+                <dt>Tags</dt>
+                <dd>{chord.tags.join(', ')}</dd>
+              </>
+            ) : null}
+            {chord.origin ? (
+              <>
+                <dt>From</dt>
+                <dd>{chord.origin}</dd>
               </>
             ) : null}
           </dl>

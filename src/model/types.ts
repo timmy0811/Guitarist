@@ -197,6 +197,8 @@ export interface AppSettings {
   showNoteNames: boolean;
   /** Draw root-note dots as squares in the accent colour (FR-DIA-06). */
   highlightRoot: boolean;
+  /** Play the chord when a diagram is clicked (FR-DIA-08, D7). */
+  chordSound: boolean;
   defaultPractice: PracticeSettings;
   allChordsPractice: PracticeSettings & { statusFilter: LearningStatus[] };
   allNotesPractice: PracticeSettings & { noteType: NotePracticeType };

@@ -44,6 +44,11 @@ export function DiagramSettingsSection() {
           onChange={(showNoteNames) => actions.updateSettings({ showNoteNames })}
         />
         <Toggle
+          label="Play chords when a diagram is clicked"
+          checked={settings.chordSound}
+          onChange={(chordSound) => actions.updateSettings({ chordSound })}
+        />
+        <Toggle
           label="Highlight root notes"
           checked={settings.highlightRoot}
           onChange={(highlightRoot) => actions.updateSettings({ highlightRoot })}
@@ -57,6 +62,7 @@ export function DiagramSettingsSection() {
             tuning={preview.tuning}
             label="Preview, C major"
             size="md"
+            playable
           />
           <figcaption>Preview: C</figcaption>
         </figure>

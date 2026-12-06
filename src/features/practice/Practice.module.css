@@ -179,3 +179,31 @@
   width: 150px;
   flex: none;
 }
+
+.tuning {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0;
+}
+
+.tuning button {
+  height: 64px;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tuningName {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.tuningString {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tuning button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}

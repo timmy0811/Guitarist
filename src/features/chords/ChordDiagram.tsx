@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import type { NotePosition, PitchClass, StringIndex, Voicing } from '@/model/types';
+import { playChord } from '@/audio/guitarSynth';
 import { STANDARD_TUNING } from '@/theory/tuning';
 import { rootStringIndices, stringNoteNames, voicingToText } from '@/theory/voicing';
 import { useStore } from '@/store';
@@ -42,6 +43,10 @@ export interface ChordDiagramSettingsProps {
   tuning?: readonly number[];
   /** Per-usage override of the "note names under strings" setting. */
   noteNames?: boolean;
+  /** Clicking plays the chord when the "play chords" setting is on (FR-DIA-08). */
+  playable?: boolean;
+  /** Capo used when playing (diagram stays a shape). */
+  capo?: number;
 }
 
 function renderShape(s: Shape, i: number, props: ChordDiagramProps) {
@@ -217,6 +222,8 @@ export function ChordDiagram({
   root,
   tuning = STANDARD_TUNING,
   noteNames,
+  playable,
+  capo = 0,
   ...props
 }: ChordDiagramProps & ChordDiagramSettingsProps) {
   const settings = useStore((s) => s.doc.settings);
@@ -236,7 +243,7 @@ export function ChordDiagram({
         : undefined,
     [settings.highlightRoot, root, props.voicing, tuning],
   );
-  return (
+  const view = (
     <ChordDiagramView
       showFingers={settings.showFingerNumbers}
       mirror={settings.leftHanded}
@@ -245,5 +252,20 @@ export function ChordDiagram({
       rootStrings={rootStrings}
       {...props}
     />
+  );
+  if (!playable || !settings.chordSound) return view;
+  return (
+    <button
+      type="button"
+      className={cx(styles.playButton, props.fluid && styles.playFluid)}
+      title="Play"
+      onClick={(e) => {
+        e.stopPropagation();
+        void playChord(props.voicing, tuning, capo);
+      }}
+    >
+      <span className="visually-hidden">Play </span>
+      {view}
+    </button>
   );
 }

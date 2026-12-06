@@ -84,3 +84,22 @@
   fill: var(--accent);
   fill-opacity: 0.15;
 }
+
+.playButton {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.playFluid {
+  display: flex;
+  justify-content: center;
+}
+
+.playButton:hover .svg {
+  color: var(--accent);
+}

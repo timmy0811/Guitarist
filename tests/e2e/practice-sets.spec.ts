@@ -44,3 +44,22 @@ test('create set Grade 1, reorder by keyboard, settings persist', async ({ page 
   await expect(chords.getByText('Grade 1')).toBeVisible();
   await expect(chords.getByText('3 chords · Shuffle')).toBeVisible();
 });
+
+test('tuning dialog lists the six strings', async ({ page }) => {
+  await page.goto('/#/practice');
+  await page.getByRole('button', { name: 'Tuning' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Tuning' });
+  await expect(dialog.getByRole('group', { name: 'Strings' }).getByRole('button')).toHaveText([
+    'E6',
+    'A5',
+    'D4',
+    'G3',
+    'B2',
+    'E1',
+  ]);
+  await dialog.getByRole('button', { name: 'String 5, A' }).click();
+  await expect(dialog.getByRole('button', { name: 'String 5, A' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

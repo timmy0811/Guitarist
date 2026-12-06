@@ -12,10 +12,10 @@ export const ORDER_OPTIONS = [
   { value: 'shuffle', label: 'Shuffle' },
 ] as const;
 
-/** V1 offers types A and B; C (name the position) arrives in Phase 23. */
 export const NOTE_TYPE_OPTIONS: Array<{ value: NotePracticeType; label: string }> = [
   { value: 'findNote', label: 'Find the note' },
   { value: 'noteOnString', label: 'Note on string' },
+  { value: 'namePosition', label: 'Name the position' },
 ];
 
 export const NOTE_TYPE_LABEL: Record<NotePracticeType, string> = {
