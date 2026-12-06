@@ -5,3 +5,4 @@
 | P0.1 | 2026-12-06 | Vite + React 18 + TS scaffold, lint/typecheck/test/build scripts, folder structure |
 | P0.2 | 2026-12-06 | Vitest (jsdom, jest-dom, fake-indexeddb) + Playwright Chromium smoke test |
 | P1.1 | 2026-12-06 | Design tokens (light/dark), reset, ThemeProvider with pre-paint inline script |
+| P1.2 | 2026-12-06 | UI primitives (Button, inputs, stepper, toggle, segmented, slider, dialogs, toast, chip, tooltip, page header), dev gallery #/dev/ui |

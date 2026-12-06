@@ -1,0 +1,63 @@
+.region {
+  position: fixed;
+  z-index: 200;
+  left: 50%;
+  bottom: var(--sp-6);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  align-items: center;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--sp-4));
+}
+
+@media (max-width: 899px) {
+  .region {
+    bottom: calc(var(--bottom-nav-height) + var(--sp-3));
+  }
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  min-height: 44px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popover);
+  animation: rise var(--transition);
+}
+
+.action {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  padding: var(--sp-1) var(--sp-2);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  display: inline-flex;
+  padding: var(--sp-1);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

@@ -1,0 +1,60 @@
+.row {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  width: max-content;
+}
+
+.btn {
+  border: none;
+  background: transparent;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 var(--sp-2);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline-offset: -2px;
+}
+
+.small {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.input {
+  width: 4.5ch;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input:focus-visible {
+  outline-offset: -2px;
+}

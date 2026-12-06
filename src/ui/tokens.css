@@ -1,6 +1,6 @@
 /* Design tokens (IMPLEMENTATION_PLAN.md §4). Components use these variables only. */
 :root,
-:root[data-theme='light'] {
+[data-theme='light'] {
   color-scheme: light;
   --bg: #f7f7f5;
   --surface: #ffffff;
@@ -21,7 +21,7 @@
   --overlay: rgb(0 0 0 / 0.3);
 }
 
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
   --bg: #141414;
   --surface: #1c1c1e;
