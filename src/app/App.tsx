@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router';
+import { LIBRARY_CHORDS } from '@/data/library';
 import { startAutosave } from '@/persistence/autosave';
 import { hydrateFromIdb } from '@/persistence/bootstrap';
 import { syncController } from '@/persistence/sync';
@@ -14,6 +15,7 @@ let started = false;
 function startPersistence() {
   if (started) return;
   started = true;
+  useStore.getState().actions.setLibrary(LIBRARY_CHORDS);
   void hydrateFromIdb().then(({ warning }) => {
     if (warning) useToastStore.getState().show({ message: warning, durationMs: 10000 });
     startAutosave(() =>

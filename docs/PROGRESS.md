@@ -25,3 +25,4 @@
 | P4.4 | 2026-12-06 | Export/import (Replace/Merge, newer entry wins), reset with typed confirmation; merge unit tests; e2e export → reset → import |
 | P5.1 | 2026-12-06 | ChordDiagram: pure diagramLayout (mirror/horizontal/barres/base fret/hit areas/labels) + SVG view, aria-label with voicing text |
 | P5.2 | 2026-12-06 | Diagram gallery in #/dev/ui (C, G, F, Bm 2fr, A7sus4 5fr, mirrored, horizontal, sizes, both themes); visually checked |
+| P6.1 | 2026-12-06 | 50 library chords (JSON) with zod loader; correctness test per voicing (notes, span ≤ 4, fingers, title parse, barres) |

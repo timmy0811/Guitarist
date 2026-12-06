@@ -1,0 +1,2345 @@
+[
+  {
+    "id": "lib:C-maj",
+    "source": "library",
+    "title": "C",
+    "root": 0,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 7,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-maj",
+    "source": "library",
+    "title": "D",
+    "root": 2,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 1,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:E-maj",
+    "source": "library",
+    "title": "E",
+    "root": 4,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 3,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:G-maj",
+    "source": "library",
+    "title": "G",
+    "root": 7,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      },
+      {
+        "id": "barre",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 3,
+            "finger": 1,
+            "fromString": 0,
+            "toString": 5
+          }
+        ],
+        "baseFret": 3
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 8,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-maj",
+    "source": "library",
+    "title": "A",
+    "root": 9,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 2,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-min",
+    "source": "library",
+    "title": "Am",
+    "root": 9,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 5,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-min",
+    "source": "library",
+    "title": "Dm",
+    "root": 2,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 6,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:E-min",
+    "source": "library",
+    "title": "Em",
+    "root": 4,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 4,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-7",
+    "source": "library",
+    "title": "A7",
+    "root": 9,
+    "type": "7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 10,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:B-7",
+    "source": "library",
+    "title": "B7",
+    "root": 11,
+    "type": "7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 4
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 15,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:C-7",
+    "source": "library",
+    "title": "C7",
+    "root": 0,
+    "type": "7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 14,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-7",
+    "source": "library",
+    "title": "D7",
+    "root": 2,
+    "type": "7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 12,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:E-7",
+    "source": "library",
+    "title": "E7",
+    "root": 4,
+    "type": "7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 11,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:G-7",
+    "source": "library",
+    "title": "G7",
+    "root": 7,
+    "type": "7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 13,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-m7",
+    "source": "library",
+    "title": "Am7",
+    "root": 9,
+    "type": "m7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-m7",
+    "source": "library",
+    "title": "Dm7",
+    "root": 2,
+    "type": "m7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 1,
+            "finger": 1,
+            "fromString": 4,
+            "toString": 5
+          }
+        ],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:E-m7",
+    "source": "library",
+    "title": "Em7",
+    "root": 4,
+    "type": "m7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:B-m7",
+    "source": "library",
+    "title": "Bm7",
+    "root": 11,
+    "type": "m7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:C-maj7",
+    "source": "library",
+    "title": "Cmaj7",
+    "root": 0,
+    "type": "maj7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-maj7",
+    "source": "library",
+    "title": "Dmaj7",
+    "root": 2,
+    "type": "maj7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:F-maj7",
+    "source": "library",
+    "title": "Fmaj7",
+    "root": 5,
+    "type": "maj7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 9,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:G-maj7",
+    "source": "library",
+    "title": "Gmaj7",
+    "root": 7,
+    "type": "maj7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-maj7",
+    "source": "library",
+    "title": "Amaj7",
+    "root": 9,
+    "type": "maj7",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-sus2",
+    "source": "library",
+    "title": "Asus2",
+    "root": 9,
+    "type": "sus2",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 17,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-sus4",
+    "source": "library",
+    "title": "Asus4",
+    "root": 9,
+    "type": "sus4",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 18,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-sus2",
+    "source": "library",
+    "title": "Dsus2",
+    "root": 2,
+    "type": "sus2",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 19,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-sus4",
+    "source": "library",
+    "title": "Dsus4",
+    "root": 2,
+    "type": "sus4",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 4
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 20,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:E-sus4",
+    "source": "library",
+    "title": "Esus4",
+    "root": 4,
+    "type": "sus4",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 4
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:C-add9",
+    "source": "library",
+    "title": "Cadd9",
+    "root": 0,
+    "type": "add9",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 16,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-7sus4",
+    "source": "library",
+    "title": "A7sus4",
+    "root": 9,
+    "type": "7sus4",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-7sus4",
+    "source": "library",
+    "title": "D7sus4",
+    "root": 2,
+    "type": "7sus4",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:E-7sus4",
+    "source": "library",
+    "title": "E7sus4",
+    "root": 4,
+    "type": "7sus4",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:G-6",
+    "source": "library",
+    "title": "G6",
+    "root": 7,
+    "type": "6",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:C-6",
+    "source": "library",
+    "title": "C6",
+    "root": 0,
+    "type": "6",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-6",
+    "source": "library",
+    "title": "A6",
+    "root": 9,
+    "type": "6",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 2,
+            "finger": 1,
+            "fromString": 2,
+            "toString": 5
+          }
+        ],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:E-5",
+    "source": "library",
+    "title": "E5",
+    "root": 4,
+    "type": "5",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:A-5",
+    "source": "library",
+    "title": "A5",
+    "root": 9,
+    "type": "5",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:D-5",
+    "source": "library",
+    "title": "D5",
+    "root": 2,
+    "type": "5",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "open"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "muted"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:G-5",
+    "source": "library",
+    "title": "G5",
+    "root": 7,
+    "type": "5",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 4
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:C-5",
+    "source": "library",
+    "title": "C5",
+    "root": 0,
+    "type": "5",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 4
+          },
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "muted"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:C-aug",
+    "source": "library",
+    "title": "Caug",
+    "root": 0,
+    "type": "aug",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 2
+          },
+          {
+            "kind": "open"
+          }
+        ],
+        "barres": [],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:F-maj",
+    "source": "library",
+    "title": "F",
+    "root": 5,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 1,
+            "finger": 1,
+            "fromString": 0,
+            "toString": 5
+          }
+        ],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 21,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:F-min",
+    "source": "library",
+    "title": "Fm",
+    "root": 5,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 1,
+            "finger": 1,
+            "fromString": 0,
+            "toString": 5
+          }
+        ],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:Fs-min",
+    "source": "library",
+    "title": "F♯m",
+    "root": 6,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 2,
+            "finger": 1,
+            "fromString": 0,
+            "toString": 5
+          }
+        ],
+        "baseFret": 2
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:As-maj",
+    "source": "library",
+    "title": "A♯",
+    "root": 10,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 1,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 1,
+            "finger": 1,
+            "fromString": 1,
+            "toString": 5
+          }
+        ],
+        "baseFret": 1
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:B-min",
+    "source": "library",
+    "title": "Bm",
+    "root": 11,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 2,
+            "finger": 1,
+            "fromString": 1,
+            "toString": 5
+          }
+        ],
+        "baseFret": 2
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "beginner": true,
+    "beginnerOrder": 22,
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:B-maj",
+    "source": "library",
+    "title": "B",
+    "root": 11,
+    "type": "maj",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 2,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 2,
+            "finger": 1,
+            "fromString": 1,
+            "toString": 5
+          }
+        ],
+        "baseFret": 2
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:C-min",
+    "source": "library",
+    "title": "Cm",
+    "root": 0,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 3,
+            "finger": 1,
+            "fromString": 1,
+            "toString": 5
+          }
+        ],
+        "baseFret": 3
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:Cs-min",
+    "source": "library",
+    "title": "C♯m",
+    "root": 1,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "muted"
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 6,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 6,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 2
+          },
+          {
+            "kind": "fretted",
+            "fret": 4,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 4,
+            "finger": 1,
+            "fromString": 1,
+            "toString": 5
+          }
+        ],
+        "baseFret": 4
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "lib:G-min",
+    "source": "library",
+    "title": "Gm",
+    "root": 7,
+    "type": "min",
+    "tuning": [40, 45, 50, 55, 59, 64],
+    "voicings": [
+      {
+        "id": "v1",
+        "strings": [
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 3
+          },
+          {
+            "kind": "fretted",
+            "fret": 5,
+            "finger": 4
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          },
+          {
+            "kind": "fretted",
+            "fret": 3,
+            "finger": 1
+          }
+        ],
+        "barres": [
+          {
+            "fret": 3,
+            "finger": 1,
+            "fromString": 0,
+            "toString": 5
+          }
+        ],
+        "baseFret": 3
+      }
+    ],
+    "defaultVoicingId": "v1",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  }
+]
