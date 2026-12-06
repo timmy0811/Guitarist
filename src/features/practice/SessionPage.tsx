@@ -326,6 +326,8 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
                 <ChordDiagram
                   className={styles.bigDiagram}
                   voicing={nxt.voicing}
+                  root={nxt.chord.root}
+                  tuning={nxt.chord.tuning}
                   label={chordLongName(nxt.chord.root, nxt.chord.type)}
                   size="xl"
                   fluid
@@ -490,6 +492,8 @@ function CurrentItem({
           <ChordDiagram
             className={compact ? styles.nowDiagram : styles.bigDiagram}
             voicing={item.voicing}
+            root={item.chord.root}
+            tuning={item.chord.tuning}
             label={chordLongName(item.chord.root, item.chord.type)}
             size="xl"
             fluid

@@ -3,6 +3,7 @@ import { useActions, useStore } from '@/store';
 import { PageHeader, SegmentedControl } from '@/ui';
 import { BackupSection } from './BackupSection';
 import { DataFileSection } from './DataFileSection';
+import { DiagramSettingsSection } from './DiagramSettingsSection';
 import styles from './Settings.module.css';
 
 export function SettingsPage() {
@@ -24,6 +25,11 @@ export function SettingsPage() {
               { value: 'dark', label: 'Dark' },
             ]}
           />
+        </section>
+
+        <section className={styles.section} aria-labelledby="settings-diagrams">
+          <h2 id="settings-diagrams">Chord diagrams</h2>
+          <DiagramSettingsSection />
         </section>
 
         <section className={styles.section} aria-labelledby="settings-practice">

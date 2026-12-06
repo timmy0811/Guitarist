@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import type { PracticeSet } from '@/model/types';
 import { itemsFromKnownNotes } from '@/practice/items';
 import { useActions, useStore } from '@/store';
-import { Button, ConfirmDialog, Dialog, IconButton, PageHeader, Select, useToast } from '@/ui';
+import { Button, Dialog, IconButton, PageHeader, Select, useToast } from '@/ui';
 import { NOTE_TYPE_LABEL, NOTE_TYPE_OPTIONS, ORDER_LABEL, sessionUrl } from './orderLabels';
 import styles from './Practice.module.css';
 import { PracticeSettingsPanel } from './PracticeSettingsPanel';
@@ -17,7 +17,13 @@ export function PracticePage() {
   const actions = useActions();
   const navigate = useNavigate();
   const toast = useToast();
-  const [toDelete, setToDelete] = useState<PracticeSet | null>(null);
+  const remove = (item: PracticeSet) => {
+    actions.deleteSet(item.id);
+    toast({
+      message: `${item.title || 'Set'} deleted.`,
+      action: { label: 'Undo', onClick: actions.undo },
+    });
+  };
   const [builtIn, setBuiltIn] = useState<'chords' | 'notes' | null>(null);
 
   const chordSets = doc.practiceSets.filter((s) => s.kind === 'chords');
@@ -62,7 +68,7 @@ export function PracticePage() {
       <IconButton
         aria-label={`Delete ${s.title}`}
         icon={<Trash2 {...icon} />}
-        onClick={() => setToDelete(s)}
+        onClick={() => remove(s)}
       />
     </li>
   );
@@ -129,23 +135,6 @@ export function PracticePage() {
           {noteSets.map(setRow)}
         </ul>
       </section>
-
-      <ConfirmDialog
-        open={toDelete !== null}
-        title={`Delete ${toDelete?.title ?? ''}?`}
-        confirmLabel="Delete"
-        danger
-        onCancel={() => setToDelete(null)}
-        onConfirm={() => {
-          if (toDelete) {
-            actions.deleteSet(toDelete.id);
-            toast({ message: 'Set deleted.', action: { label: 'Undo', onClick: actions.undo } });
-          }
-          setToDelete(null);
-        }}
-      >
-        <p>The set is deleted. Chords and notes are not affected.</p>
-      </ConfirmDialog>
 
       <BuiltInSettingsDialog kind={builtIn} onClose={() => setBuiltIn(null)} />
     </>

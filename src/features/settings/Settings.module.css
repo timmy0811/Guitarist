@@ -64,3 +64,31 @@
   overflow: auto;
   font-size: var(--fs-sm);
 }
+
+.diagramSettings {
+  display: flex;
+  gap: var(--sp-6);
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.diagramSettings > .subsection {
+  flex: 1 1 280px;
+}
+
+.preview {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 160px;
+}
+
+.preview figcaption {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

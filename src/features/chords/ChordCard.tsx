@@ -24,6 +24,8 @@ export function ChordCard({
         <ChordDiagram
           decorative
           voicing={defaultVoicing(chord)}
+          root={chord.root}
+          tuning={chord.tuning}
           label={chordLongName(chord.root, chord.type)}
           size="sm"
         />

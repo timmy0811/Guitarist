@@ -31,6 +31,8 @@ export function defaultSettings(): AppSettings {
     leftHanded: false,
     diagramOrientation: 'vertical',
     showFingerNumbers: true,
+    showNoteNames: false,
+    highlightRoot: true,
     defaultPractice: defaultPracticeSettings(),
     allChordsPractice: { ...defaultPracticeSettings(), statusFilter: [] },
     allNotesPractice: {

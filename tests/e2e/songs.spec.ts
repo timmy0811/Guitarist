@@ -25,7 +25,11 @@ test('add a song with 3 chords, open link, delete', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('link', { name: /^Wonderwall/ })).toBeVisible();
 
+  // Delete without confirmation, undo from the toast, then delete for good.
   await page.getByRole('button', { name: 'Delete Wonderwall' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('No songs yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('link', { name: /^Wonderwall/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete Wonderwall' }).click();
   await expect(page.getByText('No songs yet.')).toBeVisible();
 });

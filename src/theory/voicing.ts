@@ -1,6 +1,6 @@
-import type { ChordTypeId, PitchClass, Voicing } from '@/model/types';
+import type { ChordTypeId, PitchClass, StringIndex, Voicing } from '@/model/types';
 import { chordTypeInfo } from './chordTypes';
-import { toPitchClass } from './notes';
+import { formatPitchClass, toPitchClass } from './notes';
 
 /** MIDI notes that sound, low → high (muted strings skipped). */
 export function soundingMidiNotes(voicing: Voicing, tuning: readonly number[], capo = 0): number[] {
@@ -10,6 +10,38 @@ export function soundingMidiNotes(voicing: Voicing, tuning: readonly number[], c
     if (open === undefined || s.kind === 'muted') return;
     const fret = s.kind === 'open' ? 0 : s.fret;
     out.push(open + capo + fret);
+  });
+  return out;
+}
+
+/** Sounding pitch class per string, low E → high E; null for muted strings. */
+export function stringPitchClasses(
+  voicing: Voicing,
+  tuning: readonly number[],
+): Array<PitchClass | null> {
+  return voicing.strings.map((s, i) => {
+    const open = tuning[i];
+    if (open === undefined || s.kind === 'muted') return null;
+    return toPitchClass(open + (s.kind === 'open' ? 0 : s.fret));
+  });
+}
+
+/** Note names under the strings (FR-DIA-05), e.g. C major → [null, 'C', 'E', 'G', 'C', 'E']. */
+export function stringNoteNames(voicing: Voicing, tuning: readonly number[]): Array<string | null> {
+  return stringPitchClasses(voicing, tuning).map((pc) =>
+    pc === null ? null : formatPitchClass(pc),
+  );
+}
+
+/** Strings that sound the given root (FR-DIA-06). */
+export function rootStringIndices(
+  voicing: Voicing,
+  tuning: readonly number[],
+  root: PitchClass,
+): StringIndex[] {
+  const out: StringIndex[] = [];
+  stringPitchClasses(voicing, tuning).forEach((pc, i) => {
+    if (pc === root) out.push(i as StringIndex);
   });
   return out;
 }

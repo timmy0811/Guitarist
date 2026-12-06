@@ -16,7 +16,9 @@ import {
   bassPitchClass,
   fretSpan,
   pitchClassesOf,
+  rootStringIndices,
   soundingMidiNotes,
+  stringNoteNames,
   suggestedBaseFret,
   voicingMatchesChord,
   voicingToText,
@@ -29,6 +31,19 @@ const F = {
   ...voicingFrom('133211', '134211'),
   barres: [{ fret: 1, finger: 1 as const, firstString: 0 as const, lastString: 5 as const }],
 };
+
+describe('note names and roots under strings', () => {
+  it('names the sounding note of each string', () => {
+    expect(stringNoteNames(C, STANDARD_TUNING)).toEqual([null, 'C', 'E', 'G', 'C', 'E']);
+    expect(stringNoteNames(G, STANDARD_TUNING)).toEqual(['G', 'B', 'D', 'G', 'B', 'G']);
+  });
+
+  it('finds the strings that sound the root', () => {
+    expect(rootStringIndices(C, STANDARD_TUNING, 0)).toEqual([1, 4]);
+    expect(rootStringIndices(G, STANDARD_TUNING, 7)).toEqual([0, 3, 5]);
+    expect(rootStringIndices(Am, STANDARD_TUNING, 9)).toEqual([1, 3]);
+  });
+});
 
 describe('voicing', () => {
   it('computes pitch classes of C major', () => {

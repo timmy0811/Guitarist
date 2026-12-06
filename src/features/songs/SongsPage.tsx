@@ -7,7 +7,6 @@ import { selectChordMap } from '@/store/selectors';
 import {
   Button,
   Chip,
-  ConfirmDialog,
   Dialog,
   EmptyState,
   IconButton,
@@ -33,7 +32,10 @@ export function SongsPage() {
   const toast = useToast();
   const title = useChordTitles();
   const [adding, setAdding] = useState(false);
-  const [toDelete, setToDelete] = useState<Song | null>(null);
+  const remove = (item: Song) => {
+    actions.deleteSong(item.id);
+    toast({ message: `${item.title} deleted.`, action: { label: 'Undo', onClick: actions.undo } });
+  };
   const sorted = useMemo(() => [...songs].sort((a, b) => a.title.localeCompare(b.title)), [songs]);
 
   const addButton = (
@@ -75,7 +77,7 @@ export function SongsPage() {
                   <IconButton
                     aria-label={`Delete ${s.title}`}
                     icon={<Trash2 {...icon} />}
-                    onClick={() => setToDelete(s)}
+                    onClick={() => remove(s)}
                   />
                 </td>
               </tr>
@@ -84,22 +86,6 @@ export function SongsPage() {
         </table>
       )}
       {adding ? <AddSongDialog onClose={() => setAdding(false)} /> : null}
-      <ConfirmDialog
-        open={toDelete !== null}
-        title={`Delete ${toDelete?.title ?? ''}?`}
-        confirmLabel="Delete"
-        danger
-        onCancel={() => setToDelete(null)}
-        onConfirm={() => {
-          if (toDelete) {
-            actions.deleteSong(toDelete.id);
-            toast({ message: 'Song deleted.', action: { label: 'Undo', onClick: actions.undo } });
-          }
-          setToDelete(null);
-        }}
-      >
-        <p>The link is removed from your list.</p>
-      </ConfirmDialog>
     </>
   );
 }

@@ -191,6 +191,10 @@ export interface AppSettings {
   leftHanded: boolean;
   diagramOrientation: 'vertical' | 'horizontal';
   showFingerNumbers: boolean;
+  /** Sounding note names under the strings (FR-DIA-05). */
+  showNoteNames: boolean;
+  /** Draw root-note dots as squares in the accent colour (FR-DIA-06). */
+  highlightRoot: boolean;
   defaultPractice: PracticeSettings;
   allChordsPractice: PracticeSettings & { statusFilter: LearningStatus[] };
   allNotesPractice: PracticeSettings & { noteType: NotePracticeType };

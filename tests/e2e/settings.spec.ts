@@ -29,3 +29,21 @@ test('practice defaults apply to a new set', async ({ page }) => {
   await expect(page.getByRole('spinbutton', { name: 'BPM' })).toHaveValue('85');
   await expect(page.getByRole('radio', { name: 'Manual' })).toBeChecked();
 });
+
+test('diagram settings: note names, root highlight, left-handed', async ({ page }) => {
+  await page.goto('/#/settings');
+  const preview = page.getByRole('img', { name: /^Preview, C major/ });
+  await expect(preview).toBeVisible();
+  // Root highlight is on by default: C on strings 5 and 2 are squares.
+  await expect(preview.locator('rect').first()).toBeVisible();
+  await expect(preview.locator('text', { hasText: 'E' })).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Note names under the strings' }).click();
+  await expect(preview.locator('text', { hasText: /^E$/ })).toHaveCount(2);
+  await page.getByRole('switch', { name: 'Highlight root notes' }).click();
+  await expect(preview.locator('rect')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Left-handed' }).click();
+  await page.waitForTimeout(400);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Left-handed' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Note names under the strings' })).toBeChecked();
+});

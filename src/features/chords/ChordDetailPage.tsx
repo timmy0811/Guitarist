@@ -80,7 +80,13 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
       <PageHeader title={chord.title} back="/chords" />
       <div className={styles.layout}>
         <div className={styles.diagram}>
-          <ChordDiagram voicing={v} label={longName} size="lg" />
+          <ChordDiagram
+            voicing={v}
+            root={chord.root}
+            tuning={chord.tuning}
+            label={longName}
+            size="lg"
+          />
         </div>
         <div className={styles.info}>
           <dl className={styles.facts}>

@@ -124,6 +124,7 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
         <div className={styles.diagramPane}>
           <ChordDiagram
             voicing={v}
+            root={state.root}
             label={previewLabel}
             size="xl"
             fluid
@@ -175,7 +176,7 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
           <fieldset className={styles.fieldset}>
             <legend>Preview</legend>
             <div className={styles.preview}>
-              <ChordDiagram voicing={v} label={previewLabel} size="sm" />
+              <ChordDiagram voicing={v} root={state.root} label={previewLabel} size="sm" />
               <span>{state.title || 'Untitled'}</span>
             </div>
           </fieldset>

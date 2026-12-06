@@ -205,6 +205,8 @@ export function ChordTile({
       <ChordDiagram
         decorative
         voicing={v}
+        root={chord.root}
+        tuning={chord.tuning}
         label={chordLongName(chord.root, chord.type)}
         size={92}
       />

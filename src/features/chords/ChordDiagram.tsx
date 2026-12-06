@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
-import type { NotePosition, StringIndex, Voicing } from '@/model/types';
-import { voicingToText } from '@/theory/voicing';
+import type { NotePosition, PitchClass, StringIndex, Voicing } from '@/model/types';
+import { STANDARD_TUNING } from '@/theory/tuning';
+import { rootStringIndices, stringNoteNames, voicingToText } from '@/theory/voicing';
 import { useStore } from '@/store';
 import { cx } from '@/ui';
 import styles from './ChordDiagram.module.css';
@@ -34,6 +35,15 @@ export interface ChordDiagramProps {
   decorative?: boolean;
 }
 
+export interface ChordDiagramSettingsProps {
+  /** Chord root; with the "highlight root" setting, root-note dots are drawn as squares. */
+  root?: PitchClass;
+  /** Open-string MIDI notes; defaults to standard tuning. */
+  tuning?: readonly number[];
+  /** Per-usage override of the "note names under strings" setting. */
+  noteNames?: boolean;
+}
+
 function renderShape(s: Shape, i: number, props: ChordDiagramProps) {
   switch (s.type) {
     case 'line':
@@ -41,7 +51,18 @@ function renderShape(s: Shape, i: number, props: ChordDiagramProps) {
     case 'dot':
       return (
         <g key={i}>
-          <circle className={s.root ? styles.rootDot : styles.dot} cx={s.cx} cy={s.cy} r={s.r} />
+          {s.root ? (
+            <rect
+              className={styles.rootDot}
+              x={s.cx - s.r}
+              y={s.cy - s.r}
+              width={s.r * 2}
+              height={s.r * 2}
+              rx={1}
+            />
+          ) : (
+            <circle className={styles.dot} cx={s.cx} cy={s.cy} r={s.r} />
+          )}
           {s.root && s.label === null ? null : s.label ? (
             <text className={styles.finger} x={s.cx} y={s.cy + 0.2}>
               {s.label}
@@ -68,6 +89,17 @@ function renderShape(s: Shape, i: number, props: ChordDiagramProps) {
         </g>
       );
     case 'marker':
+      if (s.kind === 'open' && s.root)
+        return (
+          <rect
+            key={i}
+            className={cx(styles.open, styles.openRoot)}
+            x={s.cx - s.size}
+            y={s.cy - s.size}
+            width={s.size * 2}
+            height={s.size * 2}
+          />
+        );
       if (s.kind === 'open')
         return (
           <circle
@@ -174,14 +206,43 @@ export const ChordDiagramView = memo(function ChordDiagramView(props: ChordDiagr
   );
 });
 
-/** Chord diagram with defaults from the user's settings (finger numbers, handedness, orientation). */
-export function ChordDiagram(props: ChordDiagramProps) {
+/** Sizes large enough for readable note names under the strings. */
+const NOTE_NAME_SIZES: ReadonlySet<DiagramSize> = new Set(['md', 'lg', 'xl']);
+
+/**
+ * Chord diagram with defaults from the user's settings (finger numbers, handedness, orientation,
+ * note names, root highlight). Explicit props win over settings.
+ */
+export function ChordDiagram({
+  root,
+  tuning = STANDARD_TUNING,
+  noteNames,
+  ...props
+}: ChordDiagramProps & ChordDiagramSettingsProps) {
   const settings = useStore((s) => s.doc.settings);
+  const size = props.size ?? 'md';
+  const namesWanted =
+    noteNames ??
+    (settings.showNoteNames &&
+      (typeof size === 'number' ? size >= 100 : NOTE_NAME_SIZES.has(size)));
+  const stringLabels = useMemo(
+    () => (namesWanted ? stringNoteNames(props.voicing, tuning) : undefined),
+    [namesWanted, props.voicing, tuning],
+  );
+  const rootStrings = useMemo(
+    () =>
+      settings.highlightRoot && root !== undefined
+        ? rootStringIndices(props.voicing, tuning, root)
+        : undefined,
+    [settings.highlightRoot, root, props.voicing, tuning],
+  );
   return (
     <ChordDiagramView
       showFingers={settings.showFingerNumbers}
       mirror={settings.leftHanded}
       orientation={settings.diagramOrientation}
+      stringLabels={stringLabels}
+      rootStrings={rootStrings}
       {...props}
     />
   );

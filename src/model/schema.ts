@@ -206,6 +206,8 @@ export const AppSettingsSchema: z.ZodType<AppSettings> = z.object({
   leftHanded: z.boolean(),
   diagramOrientation: z.enum(['vertical', 'horizontal']),
   showFingerNumbers: z.boolean(),
+  showNoteNames: z.boolean(),
+  highlightRoot: z.boolean(),
   defaultPractice: PracticeSettingsSchema,
   allChordsPractice: z.intersection(
     PracticeSettingsSchema,
