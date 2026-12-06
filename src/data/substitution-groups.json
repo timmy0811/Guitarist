@@ -1,0 +1,18 @@
+[
+  {
+    "id": "sub:C",
+    "name": "C family",
+    "chordIds": ["lib:C-maj", "lib:C-maj7", "lib:C-add9", "lib:C-6"]
+  },
+  { "id": "sub:Am-C", "name": "Am and C", "chordIds": ["lib:A-min", "lib:A-m7", "lib:C-maj"] },
+  { "id": "sub:G", "name": "G family", "chordIds": ["lib:G-maj", "lib:G-6", "lib:E-m7"] },
+  { "id": "sub:D", "name": "D family", "chordIds": ["lib:D-maj", "lib:D-sus2", "lib:D-sus4"] },
+  { "id": "sub:E", "name": "E family", "chordIds": ["lib:E-maj", "lib:E-7", "lib:E-sus4"] },
+  {
+    "id": "sub:A",
+    "name": "A family",
+    "chordIds": ["lib:A-maj", "lib:A-sus2", "lib:A-sus4", "lib:A-7"]
+  },
+  { "id": "sub:Em", "name": "Em family", "chordIds": ["lib:E-min", "lib:E-m7", "lib:G-6"] },
+  { "id": "sub:F", "name": "F family", "chordIds": ["lib:F-maj", "lib:F-maj7"] }
+]
