@@ -52,9 +52,7 @@ function generate(s: SeqState): [Entry, SeqState] {
     return [{ index, round: last ? last.round + (index === 0 ? 1 : 0) : 1 }, s];
   }
   if (s.mode === 'random') {
-    let r: number;
-    let st: SeqState;
-    [r, st] = rand(s);
+    const [r, st] = rand(s);
     let index: number;
     if (!last || n === 1) index = Math.floor(r * n);
     else {
