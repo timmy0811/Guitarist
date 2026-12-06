@@ -126,11 +126,12 @@ export const ChordDiagramView = memo(function ChordDiagramView(props: ChordDiagr
     orientation = 'vertical',
   } = props;
   const interactive = !!(props.onFretClick || props.onStringHeaderClick);
+  const fingers = showFingers && size !== 'xs';
   const layout = useMemo(
     () =>
       diagramLayout(voicing, {
         frets,
-        showFingers: showFingers && size !== 'xs',
+        showFingers: fingers,
         mirror,
         orientation,
         title,
@@ -142,7 +143,7 @@ export const ChordDiagramView = memo(function ChordDiagramView(props: ChordDiagr
     [
       voicing,
       frets,
-      showFingers,
+      fingers,
       mirror,
       orientation,
       title,
