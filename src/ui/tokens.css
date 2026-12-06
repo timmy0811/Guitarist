@@ -1,0 +1,69 @@
+/* Design tokens (IMPLEMENTATION_PLAN.md §4). Components use these variables only. */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f0ee;
+  --border: #e2e2de;
+  --border-strong: #c9c9c4;
+  --text: #1b1b1d;
+  --text-muted: #6b6b70;
+  --accent: #2f6b8a;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e6eff4;
+  --danger: #b3261e;
+  --danger-contrast: #ffffff;
+  --status-learning: #93600f;
+  --status-comfortable: #2f6b8a;
+  --status-mastered: #286e45;
+  --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.12);
+  --overlay: rgb(0 0 0 / 0.3);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141414;
+  --surface: #1c1c1e;
+  --surface-2: #252528;
+  --border: #2e2e32;
+  --border-strong: #45454b;
+  --text: #ececed;
+  --text-muted: #9d9da3;
+  --accent: #7fb3cf;
+  --accent-contrast: #0f1a20;
+  --accent-soft: #1f2d35;
+  --danger: #f2867e;
+  --danger-contrast: #1f0d0b;
+  --status-learning: #e0b15a;
+  --status-comfortable: #7fb3cf;
+  --status-mastered: #78c193;
+  --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.4);
+  --overlay: rgb(0 0 0 / 0.55);
+}
+
+:root {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-sm: 13px;
+  --fs-base: 15px;
+  --fs-md: 18px;
+  --fs-lg: 22px;
+  --fs-xl: 28px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --radius: 6px;
+  --radius-dialog: 8px;
+  --transition: 130ms ease;
+  --sidebar-width: 200px;
+  --bottom-nav-height: 60px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition: 0ms linear;
+  }
+}
