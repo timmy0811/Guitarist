@@ -21,9 +21,7 @@ export type ChordTypeId =
   | 'other';
 
 export type StringState =
-  | { kind: 'muted' }
-  | { kind: 'open' }
-  | { kind: 'fretted'; fret: number; finger: Finger }; // fret is absolute (1..24)
+  { kind: 'muted' } | { kind: 'open' } | { kind: 'fretted'; fret: number; finger: Finger }; // fret is absolute (1..24)
 
 export interface Barre {
   fret: number;
@@ -32,7 +30,14 @@ export interface Barre {
   toString: StringIndex;
 }
 
-export type SixStrings = [StringState, StringState, StringState, StringState, StringState, StringState];
+export type SixStrings = [
+  StringState,
+  StringState,
+  StringState,
+  StringState,
+  StringState,
+  StringState,
+];
 
 export interface Voicing {
   id: string;
@@ -88,9 +93,7 @@ export type OrderMode = 'inOrder' | 'random' | 'shuffle';
 export type TimeSignature = '2/4' | '3/4' | '4/4' | '6/8';
 export type ClickSound = 'click' | 'wood' | 'beep';
 export type SessionLength =
-  | { kind: 'unlimited' }
-  | { kind: 'minutes'; value: number }
-  | { kind: 'items'; value: number };
+  { kind: 'unlimited' } | { kind: 'minutes'; value: number } | { kind: 'items'; value: number };
 
 export interface PracticeSettings {
   metronomeOn: boolean;
