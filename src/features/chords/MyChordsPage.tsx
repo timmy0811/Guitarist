@@ -206,7 +206,7 @@ export function ChordTile({
         decorative
         voicing={v}
         label={chordLongName(chord.root, chord.type)}
-        size="sm"
+        size={92}
       />
       <span className={styles.tileTitle}>
         {chord.title}

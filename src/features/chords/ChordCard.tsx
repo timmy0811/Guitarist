@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { cx } from '@/ui';
 import type { Chord } from '@/model/types';
 import { chordLongName } from '@/theory/chordName';
 import { voicingToText } from '@/theory/voicing';
@@ -18,7 +19,7 @@ export function ChordCard({
   actions?: ReactNode;
 }) {
   return (
-    <div className={styles.card}>
+    <div className={cx(styles.card, inMyChords && styles.mine)}>
       <Link to={`/chords/${encodeURIComponent(chord.id)}`} className={styles.link}>
         <ChordDiagram
           decorative

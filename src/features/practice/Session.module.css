@@ -67,6 +67,61 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Current chord left, next chord large in the centre; the empty third column keeps it centred. */
+.stage.stageNextFirst {
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.now {
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.nowName {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.nowDiagram {
+  width: min(200px, 40vw);
+}
+
+.nextBig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  min-width: 0;
+  padding: var(--sp-4);
+}
+
+@media (max-width: 899px) {
+  .stage.stageNextFirst {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .stage.stageNextFirst {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .now {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: var(--sp-2);
+  }
+
+  .nowDiagram {
+    width: 72px;
+  }
+}
+
 @media (max-width: 899px) {
   .stage {
     grid-template-columns: minmax(0, 1fr);
@@ -135,8 +190,9 @@
   }
 }
 
-.nextLabel {
+.paneLabel {
   font-size: var(--fs-sm);
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }

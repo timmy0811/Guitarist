@@ -44,7 +44,7 @@ export function SetEditorPage() {
   if (!set) {
     return (
       <>
-        <PageHeader title="Practice set" />
+        <PageHeader title="Practice set" back="/practice" />
         <EmptyState message="This set no longer exists." />
       </>
     );
@@ -62,6 +62,7 @@ function SetEditor({ set }: { set: PracticeSet }) {
     <>
       <PageHeader
         title={set.title || 'Untitled set'}
+        back="/practice"
         actions={
           <Button
             variant="primary"

@@ -15,6 +15,23 @@
   border-color: var(--border-strong);
 }
 
+.mine {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.mine:hover {
+  border-color: var(--accent);
+}
+
+.mine .meta {
+  color: var(--text);
+}
+
+.mine .actions {
+  border-top-color: var(--accent);
+}
+
 .link {
   display: flex;
   flex-direction: column;

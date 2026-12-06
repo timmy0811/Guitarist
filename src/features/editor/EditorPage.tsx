@@ -67,7 +67,7 @@ export function EditorPage() {
   if (fromId && !source) {
     return (
       <>
-        <PageHeader title="Chord editor" />
+        <PageHeader title="Chord editor" back="/library" />
         <EmptyState message="Chord not found." />
       </>
     );
@@ -119,7 +119,7 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
 
   return (
     <>
-      <PageHeader title={heading} />
+      <PageHeader title={heading} back="/library" />
       <div className={styles.layout}>
         <div className={styles.diagramPane}>
           <ChordDiagram

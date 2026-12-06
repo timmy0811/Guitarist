@@ -90,6 +90,8 @@ export interface DiagramLayout {
 }
 
 export const GAP = 10;
+/** Distance between frets; larger than the string spacing so diagrams are a bit taller than wide. */
+export const FRET_GAP = 13;
 const DOT_R = 3.6;
 const MARKER_AREA = 10;
 const LABEL_AREA = 12;
@@ -128,11 +130,11 @@ export function diagramLayout(voicing: Voicing, opts: DiagramOptions = {}): Diag
     originX = mirror ? EDGE + 2 : LABEL_AREA;
     originY = titleH + MARKER_AREA;
     width = originX + 5 * GAP + (mirror ? LABEL_AREA : EDGE + 2);
-    height = originY + frets * GAP + EDGE + labelsH;
+    height = originY + frets * FRET_GAP + EDGE + labelsH;
   } else {
     originX = (mirror ? EDGE + 2 : MARKER_AREA) + labelsH;
     originY = titleH + EDGE;
-    width = originX + frets * GAP + (mirror ? MARKER_AREA : EDGE + 2);
+    width = originX + frets * FRET_GAP + (mirror ? MARKER_AREA : EDGE + 2);
     height = originY + 5 * GAP + LABEL_AREA;
   }
 
@@ -140,10 +142,10 @@ export function diagramLayout(voicing: Voicing, opts: DiagramOptions = {}): Diag
   const pt = (s: number, f: number): [number, number] => {
     if (vertical) {
       const sx = mirror ? 5 - s : s;
-      return [originX + sx * GAP, originY + f * GAP];
+      return [originX + sx * GAP, originY + f * FRET_GAP];
     }
     const fx = mirror ? frets - f : f;
-    return [originX + fx * GAP, originY + (5 - s) * GAP];
+    return [originX + fx * FRET_GAP, originY + (5 - s) * GAP];
   };
 
   const shapes: Shape[] = [];
@@ -301,10 +303,10 @@ export function diagramLayout(voicing: Voicing, opts: DiagramOptions = {}): Diag
           kind: 'fret',
           string: s,
           fret: base + r,
-          x: cx - GAP / 2,
-          y: cy - GAP / 2,
-          width: GAP,
-          height: GAP,
+          x: cx - (vertical ? GAP : FRET_GAP) / 2,
+          y: cy - (vertical ? FRET_GAP : GAP) / 2,
+          width: vertical ? GAP : FRET_GAP,
+          height: vertical ? FRET_GAP : GAP,
         });
       }
       const [hx, hy] = pt(s, 0);

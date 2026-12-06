@@ -91,6 +91,17 @@ button.chip:hover {
   margin-bottom: var(--sp-4);
 }
 
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.pageTitle > button {
+  margin-left: calc(-1 * var(--sp-2));
+}
+
 .pageActions {
   display: flex;
   align-items: center;

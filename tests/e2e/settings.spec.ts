@@ -7,7 +7,7 @@ test('theme applies instantly and persists', async ({ page }) => {
   await page.getByRole('radio', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe('rgb(20, 20, 20)');
+  expect(bg).toBe('rgb(24, 24, 37)');
   await page.waitForTimeout(400);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

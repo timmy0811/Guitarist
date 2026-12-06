@@ -31,7 +31,7 @@ export function ChordDetailPage() {
   if (!chord) {
     return (
       <>
-        <PageHeader title="Unknown chord" />
+        <PageHeader title="Unknown chord" back="/chords" />
         <EmptyState
           message="This chord no longer exists."
           action={
@@ -77,7 +77,7 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
 
   return (
     <>
-      <PageHeader title={chord.title} />
+      <PageHeader title={chord.title} back="/chords" />
       <div className={styles.layout}>
         <div className={styles.diagram}>
           <ChordDiagram voicing={v} label={longName} size="lg" />

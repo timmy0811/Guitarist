@@ -248,6 +248,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   const showCurrent = !hideDiagrams || state.revealed || autoRevealed;
   const showNext = settings.showNext && nxt !== undefined && items.length > 1;
   const hideNextDiagram = settings.hideNextDiagram || hideDiagrams || isNotes;
+  const nextFirst = showNext && !isNotes;
   const hideLabel = hideDiagrams
     ? isNotes
       ? 'Show answers'
@@ -298,37 +299,67 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         />
       </div>
 
-      <div className={`${styles.stage} ${showNext ? '' : styles.stageSingle}`}>
-        {state.status === 'countIn' ? (
-          <div className={styles.current}>
-            <span className={styles.countIn} aria-live="assertive">
-              {Math.max(1, state.config.countInBeats - state.countInLeft)}
-            </span>
-          </div>
-        ) : (
+      {nextFirst && nxt ? (
+        // Chord sessions with "show next": the next chord is what the hands prepare for, so it gets
+        // the centre; the chord being played sits smaller on the left.
+        <div className={`${styles.stage} ${styles.stageNextFirst}`}>
           <CurrentItem
             item={cur}
+            compact
             showAnswer={showCurrent}
             canReveal={!showCurrent && settings.revealOnTap}
             onReveal={reveal}
           />
-        )}
-        {showNext && nxt ? (
-          <aside className={styles.next} aria-label="Next">
-            <span className={styles.nextLabel}>Next</span>
-            <span className={styles.nextName} data-testid="next-name">
-              {itemName(nxt)}
-            </span>
-            {!hideNextDiagram && nxt.kind === 'chord' ? (
-              <ChordDiagram
-                voicing={nxt.voicing}
-                label={chordLongName(nxt.chord.root, nxt.chord.type)}
-                size="md"
-              />
-            ) : null}
-          </aside>
-        ) : null}
-      </div>
+          {state.status === 'countIn' ? (
+            <div className={styles.nextBig}>
+              <span className={styles.countIn} aria-live="assertive">
+                {Math.max(1, state.config.countInBeats - state.countInLeft)}
+              </span>
+            </div>
+          ) : (
+            <section className={styles.nextBig} aria-label="Next">
+              <span className={styles.paneLabel}>Next</span>
+              <span className={styles.name} data-testid="next-name">
+                {itemName(nxt)}
+              </span>
+              {!hideNextDiagram && nxt.kind === 'chord' ? (
+                <ChordDiagram
+                  className={styles.bigDiagram}
+                  voicing={nxt.voicing}
+                  label={chordLongName(nxt.chord.root, nxt.chord.type)}
+                  size="xl"
+                  fluid
+                />
+              ) : null}
+            </section>
+          )}
+        </div>
+      ) : (
+        <div className={`${styles.stage} ${showNext ? '' : styles.stageSingle}`}>
+          {state.status === 'countIn' ? (
+            <div className={styles.current}>
+              <span className={styles.countIn} aria-live="assertive">
+                {Math.max(1, state.config.countInBeats - state.countInLeft)}
+              </span>
+            </div>
+          ) : (
+            <CurrentItem
+              item={cur}
+              showAnswer={showCurrent}
+              canReveal={!showCurrent && settings.revealOnTap}
+              onReveal={reveal}
+            />
+          )}
+          {showNext && nxt ? (
+            <aside className={styles.next} aria-label="Next">
+              <span className={styles.paneLabel}>Next</span>
+              <span className={styles.nextName} data-testid="next-name">
+                {itemName(nxt)}
+              </span>
+            </aside>
+          ) : null}
+        </div>
+      )}
 
       <div className={styles.bottom}>
         <Button
@@ -436,11 +467,14 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
 
 function CurrentItem({
   item,
+  compact = false,
   showAnswer,
   canReveal,
   onReveal,
 }: {
   item: PracticeItem;
+  /** Smaller rendering next to a large "next" chord. */
+  compact?: boolean;
   showAnswer: boolean;
   canReveal: boolean;
   onReveal: () => void;
@@ -448,12 +482,13 @@ function CurrentItem({
   const content =
     item.kind === 'chord' ? (
       <>
-        <span className={styles.name} data-testid="current-name">
+        {compact ? <span className={styles.paneLabel}>Now</span> : null}
+        <span className={compact ? styles.nowName : styles.name} data-testid="current-name">
           {item.chord.title}
         </span>
         {showAnswer ? (
           <ChordDiagram
-            className={styles.bigDiagram}
+            className={compact ? styles.nowDiagram : styles.bigDiagram}
             voicing={item.voicing}
             label={chordLongName(item.chord.root, item.chord.type)}
             size="xl"
@@ -481,7 +516,7 @@ function CurrentItem({
   // Tapping anywhere on the stage reveals (hands are busy); the button is the accessible way.
   return (
     <div
-      className={`${styles.current} ${canReveal ? styles.tappable : ''}`}
+      className={`${styles.current} ${compact ? styles.now : ''} ${canReveal ? styles.tappable : ''}`}
       onClick={(e) => {
         if (canReveal && !(e.target as HTMLElement).closest('button')) onReveal();
       }}

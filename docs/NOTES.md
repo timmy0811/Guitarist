@@ -23,3 +23,9 @@ Contrast checked with the WCAG formula. Light-theme `--status-learning` `#b7791f
 ## Barre field names (P8.1)
 
 The plan's `Barre { fromString, toString }` uses `toString`, which shadows `Object.prototype.toString`: partial patches like `{ fret: 2 }` don't type-check against `Partial<Barre>`, and string conversion of a barre would throw. Renamed to `firstString` / `lastString` (same meaning: string indices, any order). No data had been released yet, so no migration is needed.
+
+## V2.0 user feedback (2026-12-06)
+
+- Dark theme changed to a blue-tinted palette based on Catppuccin Mocha (bg `#181825`, surface `#1e1e2e`, accent `#89b4fa`). axe contrast checks pass.
+- Session layout: when "show next" is on in a chord session, the next chord is the main element (large name + diagram in the centre) and the current chord is shown smaller on the left ("Now"). Note sessions keep the old layout because the current prompt is what must be answered.
+- The user plans a later UI finishing pass.

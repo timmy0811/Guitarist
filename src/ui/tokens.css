@@ -22,24 +22,25 @@
 }
 
 [data-theme='dark'] {
+  /* Blue-tinted dark palette, loosely based on Catppuccin Mocha. */
   color-scheme: dark;
-  --bg: #141414;
-  --surface: #1c1c1e;
-  --surface-2: #252528;
-  --border: #2e2e32;
-  --border-strong: #45454b;
-  --text: #ececed;
-  --text-muted: #9d9da3;
-  --accent: #7fb3cf;
-  --accent-contrast: #0f1a20;
-  --accent-soft: #1f2d35;
-  --danger: #f2867e;
-  --danger-contrast: #1f0d0b;
-  --status-learning: #e0b15a;
-  --status-comfortable: #7fb3cf;
-  --status-mastered: #78c193;
+  --bg: #181825;
+  --surface: #1e1e2e;
+  --surface-2: #272739;
+  --border: #313244;
+  --border-strong: #45475a;
+  --text: #cdd6f4;
+  --text-muted: #a6adc8;
+  --accent: #89b4fa;
+  --accent-contrast: #11111b;
+  --accent-soft: #2a3350;
+  --danger: #f38ba8;
+  --danger-contrast: #11111b;
+  --status-learning: #f9e2af;
+  --status-comfortable: #89b4fa;
+  --status-mastered: #a6e3a1;
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.4);
-  --overlay: rgb(0 0 0 / 0.55);
+  --overlay: rgb(17 17 27 / 0.6);
 }
 
 :root {

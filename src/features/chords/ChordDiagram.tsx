@@ -9,7 +9,7 @@ import { diagramLayout, type Shape } from './diagramLayout';
 export type DiagramSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /** Width in CSS px of a vertical 5-fret diagram per size. */
-const SIZE_PX: Record<DiagramSize, number> = { xs: 44, sm: 72, md: 112, lg: 180, xl: 300 };
+const SIZE_PX: Record<DiagramSize, number> = { xs: 44, sm: 80, md: 112, lg: 180, xl: 300 };
 
 export interface ChordDiagramProps {
   voicing: Voicing;
