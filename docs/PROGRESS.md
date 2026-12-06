@@ -73,3 +73,4 @@
 | P17 | 2026-12-06 | Settings page: Appearance (theme), Practice defaults (used for new sets), Data, About (version from package.json); e2e |
 | P18.1 | 2026-12-06 | PWA: manifest, chord-box icons (192/512/maskable, apple-touch), registerType prompt with "Update available. [Reload]" toast, precache all assets; e2e offline reload |
 | P18.2 | 2026-12-06 | Quality pass: axe + console + overflow e2e for all pages/themes/widths, fixtures generator (scripts/make-fixtures.mjs) and performance e2e; fixed label/name mismatches (decorative diagrams in links), jest-dom pinned to 6 (v8 needs Vitest 4) |
+| P18.3 | 2026-12-06 | README: install, run, build, tests, PWA install, NAS data file, phone note. Tag v1.0.0 held back until the manual checks above are done |
