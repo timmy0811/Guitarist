@@ -213,7 +213,8 @@ export interface OneMinuteResult {
 }
 
 export interface MyChordsView {
-  mode: 'grid' | 'compact';
+  /** 'date': newest learned first (FR-MC-08). */
+  mode: 'grid' | 'compact' | 'date';
   hideEmptyRows: boolean;
   hideEmptyColumns: boolean;
   /** Show only these statuses; empty = all (FR-MC-07). */

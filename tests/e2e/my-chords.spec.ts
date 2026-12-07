@@ -107,3 +107,20 @@ test('chord diagram can be saved as SVG and PNG (light colours, with title)', as
   expect(png.subarray(1, 4).toString()).toBe('PNG');
   expect(png.length).toBeGreaterThan(1000);
 });
+
+test('summary line, editable learned date and the By date view', async ({ page }) => {
+  await page.goto('/#/chords');
+  await page.getByRole('button', { name: 'Add beginner chords' }).click();
+  await expect(page.getByTestId('my-chords-summary')).toHaveText('8 chords · 0 mastered');
+
+  await page.goto('/#/chords/lib%3AD-maj');
+  await page.getByRole('radio', { name: 'Mastered' }).click();
+  await page.getByLabel('Learned on').fill('2025-03-15');
+  await page.goto('/#/chords');
+  await expect(page.getByTestId('my-chords-summary')).toHaveText('8 chords · 1 mastered');
+
+  await page.getByRole('radio', { name: 'By date' }).click();
+  const march = page.getByRole('region', { name: 'March 2025' });
+  await expect(march.getByRole('link')).toHaveCount(1);
+  await expect(march.getByRole('link').first()).toHaveAccessibleName(/^D/);
+});

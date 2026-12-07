@@ -231,7 +231,7 @@ export const AppSettingsSchema: z.ZodType<AppSettings> = z.object({
   ),
   allNotesPractice: z.intersection(PracticeSettingsSchema, z.object({ noteType })),
   myChordsView: z.object({
-    mode: z.enum(['grid', 'compact']),
+    mode: z.enum(['grid', 'compact', 'date']),
     hideEmptyRows: z.boolean(),
     hideEmptyColumns: z.boolean(),
     statusFilter: z.array(learningStatus),

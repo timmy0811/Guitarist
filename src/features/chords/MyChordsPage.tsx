@@ -62,6 +62,19 @@ export function MyChordsPage() {
     [allChords, view.statusFilter, statusOf],
   );
   const inMyChords = useMemo(() => new Set(doc.myChords.map((e) => e.chordId)), [doc.myChords]);
+  const learnedAt = useMemo(
+    () => new Map(doc.myChords.map((e) => [e.chordId, e.learnedAt])),
+    [doc.myChords],
+  );
+  // FR-MC-09: "14 chords · 3 mastered · 2 groups"
+  const mastered = allChords.filter((c) => statusOf.get(c.id) === 'mastered').length;
+  const summary = [
+    `${allChords.length} ${allChords.length === 1 ? 'chord' : 'chords'}`,
+    `${mastered} mastered`,
+    ...(doc.groups.length
+      ? [`${doc.groups.length} ${doc.groups.length === 1 ? 'group' : 'groups'}`]
+      : []),
+  ].join(' · ');
 
   const addButton = (
     <Button
@@ -116,6 +129,9 @@ export function MyChordsPage() {
         />
       ) : (
         <>
+          <p className={styles.summary} data-testid="my-chords-summary">
+            {summary}
+          </p>
           <div className={styles.toolbar}>
             <SegmentedControl
               label="View"
@@ -125,13 +141,16 @@ export function MyChordsPage() {
               options={[
                 { value: 'grid', label: 'Grid' },
                 { value: 'compact', label: 'Compact' },
+                { value: 'date', label: 'By date' },
               ]}
             />
-            <Toggle
-              label="Hide empty rows"
-              checked={view.hideEmptyRows}
-              onChange={(hideEmptyRows) => actions.updateMyChordsView({ hideEmptyRows })}
-            />
+            {view.mode === 'date' ? null : (
+              <Toggle
+                label="Hide empty rows"
+                checked={view.hideEmptyRows}
+                onChange={(hideEmptyRows) => actions.updateMyChordsView({ hideEmptyRows })}
+              />
+            )}
             <Button
               icon={<Users size={16} strokeWidth={1.75} />}
               onClick={() => setGroupsOpen(true)}
@@ -166,6 +185,8 @@ export function MyChordsPage() {
               hideEmptyColumns={view.hideEmptyColumns}
               renderTile={renderTile}
             />
+          ) : view.mode === 'date' ? (
+            <DateView chords={chords} learnedAt={learnedAt} renderTile={renderTile} />
           ) : (
             <CompactView
               chords={chords}
@@ -335,6 +356,45 @@ function GridView({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+const monthFmt = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+
+/** FR-MC-08: newest learned first, grouped by month. */
+function DateView({
+  chords,
+  learnedAt,
+  renderTile,
+}: {
+  chords: Chord[];
+  learnedAt: Map<string, string>;
+  renderTile: (c: Chord) => ReactNode;
+}) {
+  const months = useMemo(() => {
+    const sorted = [...chords].sort(
+      (a, b) =>
+        (learnedAt.get(b.id) ?? '').localeCompare(learnedAt.get(a.id) ?? '') || compareChords(a, b),
+    );
+    const out: Array<{ label: string; chords: Chord[] }> = [];
+    for (const c of sorted) {
+      const t = Date.parse(learnedAt.get(c.id) ?? '');
+      const label = Number.isNaN(t) ? 'Unknown date' : monthFmt.format(new Date(t));
+      const last = out[out.length - 1];
+      if (last?.label === label) last.chords.push(c);
+      else out.push({ label, chords: [c] });
+    }
+    return out;
+  }, [chords, learnedAt]);
+  return (
+    <div className={styles.byDate}>
+      {months.map((m) => (
+        <section key={m.label} aria-label={m.label} className={styles.month}>
+          <h2 className={styles.monthTitle}>{m.label}</h2>
+          <div className={styles.compactChords}>{m.chords.map(renderTile)}</div>
+        </section>
+      ))}
     </div>
   );
 }

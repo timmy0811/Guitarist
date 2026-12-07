@@ -116,3 +116,10 @@
   background: #ffffff;
   color: var(--text);
 }
+
+.learning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-4);
+}

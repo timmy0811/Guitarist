@@ -55,6 +55,8 @@ export interface StoreActions {
   removeFromMyChords: (chordId: string) => void;
   setMyChordStatus: (chordId: string, status: LearningStatus) => void;
   setMyChordVoicing: (chordId: string, voicingId: string | undefined) => void;
+  /** FR-MC-08: edit the date a chord was learned (ISO string). */
+  setLearnedAt: (chordId: string, learnedAt: string) => void;
 
   createGroup: (input: { name: string; description?: string; chordIds?: string[] }) => string;
   updateGroup: (id: string, patch: Partial<Omit<ChordGroup, 'id'>>) => void;
@@ -192,6 +194,11 @@ export const useStore = create<StoreState>((set, get) => {
       commit((d) => ({
         ...d,
         myChords: d.myChords.map((e) => (e.chordId === chordId ? { ...e, voicingId } : e)),
+      })),
+    setLearnedAt: (chordId, learnedAt) =>
+      commit((d) => ({
+        ...d,
+        myChords: d.myChords.map((e) => (e.chordId === chordId ? { ...e, learnedAt } : e)),
       })),
 
     createGroup: ({ name, description, chordIds = [] }) => {

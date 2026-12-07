@@ -18,6 +18,7 @@ import {
   EmptyState,
   PageHeader,
   SegmentedControl,
+  TextInput,
   formatRelative,
   useToast,
 } from '@/ui';
@@ -201,12 +202,24 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
           </dl>
 
           {entry ? (
-            <SegmentedControl
-              label="Learning status"
-              value={entry.status}
-              onChange={(status) => actions.setMyChordStatus(chord.id, status)}
-              options={STATUSES.map((value) => ({ value, label: STATUS_LABEL[value] }))}
-            />
+            <div className={styles.learning}>
+              <SegmentedControl
+                label="Learning status"
+                value={entry.status}
+                onChange={(status) => actions.setMyChordStatus(chord.id, status)}
+                options={STATUSES.map((value) => ({ value, label: STATUS_LABEL[value] }))}
+              />
+              <TextInput
+                label="Learned on"
+                type="date"
+                value={dateInputValue(entry.learnedAt)}
+                max={dateInputValue(new Date().toISOString())}
+                onChange={(e) => {
+                  const iso = fromDateInput(e.target.value);
+                  if (iso) actions.setLearnedAt(chord.id, iso);
+                }}
+              />
+            </div>
           ) : null}
 
           <div className={styles.actions}>
@@ -367,4 +380,20 @@ function AddToSetDialog({
       )}
     </Dialog>
   );
+}
+
+/** ISO timestamp → "YYYY-MM-DD" in local time for <input type="date">. */
+function dateInputValue(iso: string): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return '';
+  const d = new Date(t);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** "YYYY-MM-DD" → ISO at local noon (stays on that day in every time zone view). */
+function fromDateInput(value: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12).toISOString();
 }
