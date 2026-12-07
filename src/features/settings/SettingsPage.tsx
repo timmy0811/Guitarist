@@ -1,6 +1,6 @@
 import { PracticeSettingsPanel } from '@/features/practice/PracticeSettingsPanel';
 import { useActions, useStore } from '@/store';
-import { PageHeader, SegmentedControl } from '@/ui';
+import { NumberStepper, PageHeader, SegmentedControl, Toggle } from '@/ui';
 import { BackupSection } from './BackupSection';
 import { DataFileSection } from './DataFileSection';
 import { DiagramSettingsSection } from './DiagramSettingsSection';
@@ -42,6 +42,44 @@ export function SettingsPage() {
               actions.updateSettings({ defaultPractice: { ...settings.defaultPractice, ...patch } })
             }
           />
+        </section>
+
+        <section className={styles.section} aria-labelledby="settings-goals">
+          <h2 id="settings-goals">Goals and reminders</h2>
+          <div className={styles.row}>
+            <Toggle
+              label="Daily practice goal"
+              checked={settings.dailyGoalMinutes > 0}
+              onChange={(on) => actions.updateSettings({ dailyGoalMinutes: on ? 15 : 0 })}
+            />
+            {settings.dailyGoalMinutes > 0 ? (
+              <NumberStepper
+                label="Minutes per day"
+                value={settings.dailyGoalMinutes}
+                min={1}
+                max={600}
+                bigStep={5}
+                onChange={(dailyGoalMinutes) => actions.updateSettings({ dailyGoalMinutes })}
+              />
+            ) : null}
+          </div>
+          <div className={styles.row}>
+            <Toggle
+              label="Backup reminder"
+              checked={settings.backupReminderDays > 0}
+              onChange={(on) => actions.updateSettings({ backupReminderDays: on ? 30 : 0 })}
+            />
+            {settings.backupReminderDays > 0 ? (
+              <NumberStepper
+                label="Remind after days"
+                value={settings.backupReminderDays}
+                min={1}
+                max={365}
+                bigStep={7}
+                onChange={(backupReminderDays) => actions.updateSettings({ backupReminderDays })}
+              />
+            ) : null}
+          </div>
         </section>
 
         <section className={styles.section} aria-labelledby="settings-data">

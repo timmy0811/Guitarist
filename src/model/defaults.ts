@@ -39,6 +39,8 @@ export function defaultSettings(): AppSettings {
     showNoteNames: false,
     highlightRoot: true,
     visibleFrets: 5,
+    dailyGoalMinutes: 0,
+    backupReminderDays: 30,
     chordSound: true,
     defaultPractice: defaultPracticeSettings(),
     allChordsPractice: { ...defaultPracticeSettings(), statusFilter: [] },

@@ -21,6 +21,7 @@ import styles from './Practice.module.css';
 import { PracticeSettingsPanel } from './PracticeSettingsPanel';
 import { lastPracticeSource } from './lastPractice';
 import { TuningDialog } from './TuningDialog';
+import { TodaySummary } from '@/features/stats/TodaySummary';
 import { resolveSource } from '@/practice/source';
 import { selectChordMap } from '@/store/selectors';
 import { StatusFilter } from '@/features/status/StatusFilter';
@@ -140,6 +141,7 @@ export function PracticePage() {
         }
       />
       <TuningDialog open={tuning} onClose={() => setTuning(false)} />
+      <TodaySummary />
       <section className={styles.section} aria-labelledby="practice-chords">
         <div className={styles.sectionHead}>
           <h2 id="practice-chords">Chords</h2>

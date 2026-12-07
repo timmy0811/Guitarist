@@ -220,6 +220,8 @@ export const AppSettingsSchema: z.ZodType<AppSettings> = z.object({
   showNoteNames: z.boolean(),
   highlightRoot: z.boolean(),
   visibleFrets: z.number().int().min(4).max(6),
+  dailyGoalMinutes: z.number().int().min(0).max(600),
+  backupReminderDays: z.number().int().min(0).max(365),
   chordSound: z.boolean(),
   defaultPractice: PracticeSettingsSchema,
   allChordsPractice: z.intersection(

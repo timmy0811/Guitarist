@@ -24,6 +24,7 @@ export const DEVICE_KEYS = {
   lastExport: 'device:lastExport',
   lastSetId: 'device:lastSetId',
   webdav: 'device:webdav',
+  backupReminder: 'device:backupReminder',
 } as const;
 
 export type LoadResult =

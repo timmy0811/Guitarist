@@ -231,6 +231,10 @@ export interface AppSettings {
   chordSound: boolean;
   /** Frets shown in chord diagrams, 4–6 (FR-ED-09). More are shown if a chord needs them. */
   visibleFrets: number;
+  /** FR-ST-05: minutes per day, 0 = no goal. */
+  dailyGoalMinutes: number;
+  /** FR-GEN-09: remind to export after this many days without a backup, 0 = off. */
+  backupReminderDays: number;
   defaultPractice: PracticeSettings;
   allChordsPractice: PracticeSettings & { statusFilter: LearningStatus[] };
   allNotesPractice: PracticeSettings & { noteType: NotePracticeType };

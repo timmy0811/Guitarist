@@ -131,3 +131,96 @@
 .tableWrap {
   overflow-x: auto;
 }
+
+.today {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  margin-bottom: var(--sp-6);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.goal {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: 1 1 280px;
+}
+
+.goalBar {
+  flex: 1;
+  max-width: 240px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.goalBar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.goalBar > .goalDone {
+  background: var(--owned);
+}
+
+.streak {
+  color: var(--text-muted);
+}
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-6);
+}
+
+.calendarGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-columns: 14px;
+  gap: 3px;
+}
+
+.cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.cell[data-level='1'] {
+  background: color-mix(in srgb, var(--owned) 35%, var(--surface));
+  border-color: transparent;
+}
+
+.cell[data-level='2'] {
+  background: color-mix(in srgb, var(--owned) 65%, var(--surface));
+  border-color: transparent;
+}
+
+.cell[data-level='3'] {
+  background: var(--owned);
+  border-color: transparent;
+}
+
+.cell[data-future='true'] {
+  visibility: hidden;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

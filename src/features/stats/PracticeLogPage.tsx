@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useStore } from '@/store';
 import { EmptyState, PageHeader } from '@/ui';
+import { PracticeCalendar } from './PracticeCalendar';
 import styles from './Stats.module.css';
 
 const RATING = { 1: 'Hard', 2: 'OK', 3: 'Good' } as const;
@@ -24,14 +25,17 @@ export function PracticeLogPage() {
   const titleOf = (setId: string, stored?: string) =>
     setId === 'all-chords'
       ? 'All chords random'
-      : setId === 'all-notes'
-        ? 'All notes random'
-        : (sets.find((s) => s.id === setId)?.title ?? stored ?? 'Deleted set');
+      : setId === 'weak-chords'
+        ? 'Weak chords'
+        : setId === 'all-notes'
+          ? 'All notes random'
+          : (sets.find((s) => s.id === setId)?.title ?? stored ?? 'Deleted set');
   const totalMin = Math.round(log.reduce((sum, e) => sum + e.durationSec, 0) / 60);
 
   return (
     <>
       <PageHeader title="Practice log" back="/practice" />
+      <PracticeCalendar />
       {rows.length === 0 ? (
         <EmptyState message="No sessions yet." />
       ) : (

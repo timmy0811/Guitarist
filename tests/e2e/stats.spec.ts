@@ -76,3 +76,52 @@ test('practice log lists finished sessions and chord stats count them', async ({
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('chord-stats')).toContainText('1 session');
 });
+
+test('daily goal, calendar and streak text from one-minute changes', async ({ page }) => {
+  await page.goto('/#/settings');
+  await page.getByRole('switch', { name: 'Daily practice goal' }).click();
+  for (let i = 0; i < 14; i++)
+    await page.getByRole('button', { name: 'Decrease Minutes per day', exact: true }).click();
+  await page.goto('/#/practice');
+  await expect(page.getByTestId('today-summary')).toHaveText(/Today 0 of 1 min/);
+
+  await page.goto('/#/chords');
+  await page.getByRole('button', { name: 'Add beginner chords' }).click();
+  await page.goto('/#/practice/one-minute');
+  await page.getByLabel('Chord 1').selectOption({ label: 'C' });
+  await page.getByLabel('Chord 2').selectOption({ label: 'G' });
+  await page.clock.install();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.keyboard.press(' ');
+  await page.clock.runFor(61_000);
+  await page.getByRole('button', { name: 'Save result' }).click();
+
+  await page.goto('/#/practice');
+  await expect(page.getByTestId('today-summary')).toHaveText(/Daily goal reached · 1 min today/);
+  await page.goto('/#/practice/log');
+  await expect(page.getByTestId('calendar-summary')).toHaveText(
+    'Practised on 1 day in the last 4 weeks',
+  );
+});
+
+test('backup reminder after N days without export; Later hides it', async ({ page, context }) => {
+  await page.clock.install({ time: new Date('2026-12-01T10:00:00') });
+  await page.goto('/#/chords');
+  await page.getByRole('button', { name: 'Add beginner chords' }).click();
+  await expect(page.getByRole('table', { name: 'My Chords by root and type' })).toBeVisible();
+  await expect(page.getByTestId('backup-reminder')).toHaveCount(0);
+  await page.close();
+
+  // 35 days later, same browser profile.
+  const later = await context.newPage();
+  await later.clock.install({ time: new Date('2027-01-05T10:00:00') });
+  await later.goto('/#/chords');
+  const bar = later.getByTestId('backup-reminder');
+  await expect(bar).toHaveText(/No backup exported yet\./);
+  await bar.getByRole('button', { name: 'Later' }).click();
+  await expect(bar).toHaveCount(0);
+  await later.waitForTimeout(200); // let the snooze reach IndexedDB
+  await later.reload();
+  await expect(later.getByRole('table', { name: 'My Chords by root and type' })).toBeVisible();
+  await expect(later.getByTestId('backup-reminder')).toHaveCount(0);
+});
