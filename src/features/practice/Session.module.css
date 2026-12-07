@@ -346,3 +346,15 @@
   margin: 0;
   font-weight: 600;
 }
+
+.heard {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-muted);
+  min-height: 1.5em;
+}
+
+.heardOk {
+  color: var(--status-mastered);
+}

@@ -206,3 +206,91 @@
   background: var(--accent-soft);
   border-color: var(--accent);
 }
+
+.tuningHeading {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-md);
+}
+
+.tuner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tunerHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.tunerNote {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tunerString {
+  color: var(--text-muted);
+}
+
+.tunerError {
+  color: var(--danger);
+}
+
+.meter {
+  position: relative;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.meterCentre {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 10%;
+  transform: translateX(-50%);
+  background: var(--owned-soft);
+  border-left: 1px solid var(--owned);
+  border-right: 1px solid var(--owned);
+}
+
+.needle {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  transform: translateX(-50%);
+  background: var(--text);
+  border-radius: 2px;
+  transition: left 80ms linear;
+}
+
+.needleInTune {
+  background: var(--owned);
+}
+
+.meterScale {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict {
+  margin: 0;
+  font-weight: 600;
+}
+
+.verdictInTune {
+  color: var(--status-mastered);
+}

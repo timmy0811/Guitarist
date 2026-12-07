@@ -5,6 +5,8 @@ import {
   EyeOff,
   Keyboard,
   Maximize,
+  Mic,
+  MicOff,
   Minimize,
   Pause,
   Play,
@@ -25,6 +27,9 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useWakeLock } from '@/app/wakeLock';
 import { BeatIndicator } from '@/audio/BeatIndicator';
 import { metronome } from '@/audio/metronome';
+import { isMicrophoneSupported, micErrorText, usePitchListener } from '@/audio/microphone';
+import { HEARD_FRAMES, isHeardCorrect } from '@/practice/listen';
+import { formatPitchClass, toPitchClass } from '@/theory/notes';
 import { usePauseWhenHidden } from '@/audio/usePauseWhenHidden';
 import { ChordDiagram } from '@/features/chords/ChordDiagram';
 import { defaultVoicing } from '@/features/chords/chordUtils';
@@ -105,6 +110,9 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   );
   const [soundOn, setSoundOn] = useState(settings.metronomeOn);
   const [hideDiagrams, setHideDiagrams] = useState(settings.hideCurrentDiagram);
+  /** Note sessions: listen with the microphone for the asked note (FR-NT-11). */
+  const [listen, setListen] = useState(false);
+  const [heardOkKey, setHeardOkKey] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const fullscreen = useFullscreen();
   const [summaryRating, setSummaryRating] = useState<'none' | '1' | '2' | '3'>('none');
@@ -283,6 +291,34 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   const nxtIndex = nextIndex(state);
   const nxt = nxtIndex === undefined ? undefined : items[nxtIndex];
   const isNotes = resolved.kind === 'notes';
+  const pitch = usePitchListener(listen && isNotes && state.status === 'running');
+  /** Identifies one showing of one item, so a correct answer counts once. */
+  const itemShowKey = `${state.itemsShown}:${cur.key}:${currentIndex(state)}`;
+  const heardMidi = pitch.reading && pitch.stableFrames >= HEARD_FRAMES ? pitch.reading.midi : null;
+  const heardCorrect = heardMidi !== null && cur.kind === 'note' && isHeardCorrect(cur, heardMidi);
+  useEffect(() => {
+    if (!heardCorrect || heardOkKey === itemShowKey) return;
+    setHeardOkKey(itemShowKey);
+    dispatch({ type: 'REVEAL' });
+  }, [heardCorrect, heardOkKey, itemShowKey]);
+  const listenFeedback =
+    isNotes && listen ? (
+      <p
+        className={cx(styles.heard, heardOkKey === itemShowKey && styles.heardOk)}
+        aria-live="polite"
+        data-testid="heard"
+      >
+        {pitch.error
+          ? micErrorText(pitch.error)
+          : heardOkKey === itemShowKey
+            ? 'Correct'
+            : heardMidi !== null
+              ? `Heard ${formatPitchClass(toPitchClass(heardMidi))}`
+              : state.status === 'running'
+                ? 'Listening…'
+                : 'Listening starts with the session'}
+      </p>
+    ) : null;
   const autoRevealed =
     isNotes &&
     settings.revealAutomatically &&
@@ -433,6 +469,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
               showAnswer={showCurrent}
               canReveal={!showCurrent && settings.revealOnTap}
               onReveal={reveal}
+              footer={listenFeedback}
             />
           }
           {showNext && nxt ? (
@@ -498,6 +535,18 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         >
           <span className={styles.btnLabel}>{hideLabel}</span>
         </Button>
+        {isNotes && isMicrophoneSupported() ? (
+          <Button
+            size="lg"
+            variant="ghost"
+            icon={listen ? <Mic {...icon} /> : <MicOff {...icon} />}
+            onClick={() => setListen((l) => !l)}
+            aria-pressed={listen}
+            aria-label="Listen"
+          >
+            <span className={styles.btnLabel}>Listen</span>
+          </Button>
+        ) : null}
         <Button
           size="lg"
           variant="ghost"
@@ -696,6 +745,7 @@ function CapoLine({ chord, capo }: { chord: Chord; capo: number }) {
 
 function CurrentItem({
   header,
+  footer,
   item,
   capo = 0,
   substitutes = [],
@@ -706,6 +756,8 @@ function CurrentItem({
 }: {
   /** Shown above the item, e.g. the count-in. */
   header?: ReactNode;
+  /** Shown below the item, e.g. microphone feedback. */
+  footer?: ReactNode;
   item: PracticeItem;
   capo?: number;
   /** Allowed alternatives from the chord's groups (substitution mode). */
@@ -766,6 +818,7 @@ function CurrentItem({
     >
       {header}
       {content}
+      {footer}
     </div>
   );
 }
