@@ -134,3 +134,36 @@ test('count-in bar and capo line', async ({ page }) => {
   await expect(current(page)).toHaveText('D');
   await expect(page.getByTestId('next-name')).toHaveText('A');
 });
+
+test('tempo trainer raises the BPM; change warning marks the next chord', async ({ page }) => {
+  await page.goto('/#/practice');
+  await page
+    .getByRole('region', { name: 'Chords' })
+    .getByRole('button', { name: 'New set' })
+    .click();
+  await page.getByLabel('Title').fill('Trainer');
+  await page.getByRole('button', { name: 'Add chords' }).click();
+  const picker = page.getByRole('dialog', { name: 'Add chords to the set' });
+  await picker.getByRole('switch', { name: 'Only my chords' }).click();
+  const lib = picker.getByRole('region', { name: 'Library' });
+  for (const n of ['D', 'A']) await lib.getByRole('button', { name: n, exact: true }).click();
+  await picker.getByRole('button', { name: 'Add 2 chords' }).click();
+  await page.getByRole('switch', { name: 'Count-in (one bar)' }).click();
+  await page.getByRole('switch', { name: 'Tempo trainer' }).click();
+  for (let i = 0; i < 3; i++)
+    await page.getByRole('button', { name: 'Decrease Every', exact: true }).click();
+  await page.getByRole('switch', { name: 'Warn before a change' }).click();
+  await page.getByRole('button', { name: 'Start' }).first().click();
+  await expect(page).toHaveURL(/#\/practice\/session/);
+
+  await expect(page.getByTestId('bpm')).toHaveText('60 BPM → 100');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await beat(page, 3);
+  await expect(page.getByRole('region', { name: 'Next' })).not.toHaveAttribute('data-warn');
+  await beat(page, 1);
+  await expect(page.getByRole('region', { name: 'Next' })).toHaveAttribute('data-warn', 'true');
+  await beat(page, 1); // bar 2 → +5
+  await expect(current(page)).toHaveText('A');
+  await expect(page.getByTestId('bpm')).toHaveText('65 BPM → 100');
+  await expect(page.getByRole('region', { name: 'Next' })).not.toHaveAttribute('data-warn');
+});

@@ -107,6 +107,65 @@ export function PracticeSettingsPanel({
         </Button>
       </div>
       <div className={styles.group}>
+        <Toggle
+          label="Tempo trainer"
+          checked={settings.tempoTrainer.enabled}
+          onChange={(enabled) =>
+            onChange({
+              tempoTrainer: {
+                ...settings.tempoTrainer,
+                enabled,
+                // Start with a target above the current tempo.
+                targetBpm: Math.max(
+                  settings.tempoTrainer.targetBpm,
+                  Math.min(MAX_BPM, settings.bpm + 20),
+                ),
+              },
+            })
+          }
+        />
+        {settings.tempoTrainer.enabled ? (
+          <>
+            <NumberStepper
+              label="Add BPM"
+              value={settings.tempoTrainer.step}
+              min={1}
+              max={40}
+              onChange={(step) => onChange({ tempoTrainer: { ...settings.tempoTrainer, step } })}
+            />
+            <NumberStepper
+              label="Every"
+              value={settings.tempoTrainer.every}
+              min={1}
+              max={64}
+              onChange={(every) => onChange({ tempoTrainer: { ...settings.tempoTrainer, every } })}
+            />
+            <SegmentedControl
+              label="Tempo step unit"
+              value={settings.tempoTrainer.unit}
+              onChange={(unit) => onChange({ tempoTrainer: { ...settings.tempoTrainer, unit } })}
+              options={[
+                { value: 'bars', label: 'Bars' },
+                { value: 'rounds', label: 'Rounds' },
+              ]}
+            />
+            <NumberStepper
+              label="Up to BPM"
+              value={settings.tempoTrainer.targetBpm}
+              min={MIN_BPM}
+              max={MAX_BPM}
+              bigStep={5}
+              onChange={(targetBpm) =>
+                onChange({ tempoTrainer: { ...settings.tempoTrainer, targetBpm } })
+              }
+            />
+            {settings.tempoTrainer.targetBpm <= settings.bpm ? (
+              <p className={styles.hint}>The target must be above the start tempo.</p>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      <div className={styles.group}>
         <NumberStepper
           label={notes ? 'Next note every' : 'Change chord every'}
           value={settings.changeEvery.amount}
@@ -198,6 +257,18 @@ export function PracticeSettingsPanel({
             label="Show substitutes (from groups)"
             checked={settings.substitutionMode}
             onChange={(substitutionMode) => onChange({ substitutionMode })}
+          />
+        )}
+        <Toggle
+          label={notes ? 'Warn before the next note' : 'Warn before a change'}
+          checked={settings.changeWarning}
+          onChange={(changeWarning) => onChange({ changeWarning })}
+        />
+        {notes ? null : (
+          <Toggle
+            label="Play the chord on each change"
+            checked={settings.chordSoundOnChange}
+            onChange={(chordSoundOnChange) => onChange({ chordSoundOnChange })}
           />
         )}
         {notes ? (

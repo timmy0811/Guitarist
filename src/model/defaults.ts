@@ -22,6 +22,9 @@ export function defaultPracticeSettings(): PracticeSettings {
     sessionLength: { kind: 'unlimited' },
     capo: 0,
     substitutionMode: false,
+    tempoTrainer: { enabled: false, step: 5, every: 4, unit: 'bars', targetBpm: 100 },
+    changeWarning: false,
+    chordSoundOnChange: false,
   };
 }
 

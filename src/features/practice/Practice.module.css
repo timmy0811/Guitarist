@@ -294,3 +294,10 @@
 .verdictInTune {
   color: var(--status-mastered);
 }
+
+.hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--status-learning);
+}

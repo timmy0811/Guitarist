@@ -1,7 +1,7 @@
 import type { ClickSound } from '@/model/types';
 import { resumeAudio } from './audioContext';
 import { BeatScheduler, type BeatEvent } from './beatScheduler';
-import { clickBuffer } from './clickSound';
+import { clickBuffer, warningBuffer } from './clickSound';
 
 export interface MetronomeOptions {
   bpm: number;
@@ -73,6 +73,7 @@ export class Metronome implements MetronomeLike {
   private listeners = new Set<Listener>();
   private raf = 0;
   private opts: MetronomeOptions | null = null;
+  private warnHook: (() => boolean) | null = null;
   running = false;
 
   async start(opts: MetronomeOptions): Promise<void> {
@@ -136,6 +137,14 @@ export class Metronome implements MetronomeLike {
     if (this.opts) this.opts.sound = sound;
   }
 
+  /**
+   * FR-PS-14: asked when a beat is scheduled (shortly before it sounds); true plays the warning
+   * sound instead of the click.
+   */
+  setWarnHook(hook: (() => boolean) | null) {
+    this.warnHook = hook;
+  }
+
   /** Called from the rAF dispatcher for every beat as it sounds. Returns an unsubscribe function. */
   onBeat(cb: Listener): () => void {
     this.listeners.add(cb);
@@ -157,7 +166,9 @@ export class Metronome implements MetronomeLike {
       this.queue.push(beat);
       if (opts.silent) continue;
       const src = ctx.createBufferSource();
-      src.buffer = clickBuffer(ctx, opts.sound, beat.accent);
+      src.buffer = this.warnHook?.()
+        ? warningBuffer(ctx)
+        : clickBuffer(ctx, opts.sound, beat.accent);
       src.connect(this.gain);
       src.start(beat.time);
       src.onended = () => {
@@ -185,6 +196,7 @@ export interface MetronomeLike {
   setVolume(volume: number): void;
   setSilent(silent: boolean): void;
   setSound(sound: ClickSound): void;
+  setWarnHook(hook: (() => boolean) | null): void;
   onBeat(cb: Listener): () => void;
 }
 
@@ -227,6 +239,7 @@ export class FakeMetronome implements MetronomeLike {
   setVolume() {}
   setSilent() {}
   setSound() {}
+  setWarnHook() {}
   onBeat(cb: Listener) {
     this.listeners.add(cb);
     return () => {

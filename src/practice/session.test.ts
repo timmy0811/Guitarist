@@ -7,11 +7,13 @@ import {
   createSession,
   currentIndex,
   nextIndex,
+  onLastBeat,
   requiredBeats,
   roundNumber,
   sessionReducer,
   type SessionEvent,
   type SessionState,
+  upcomingBeatIsLast,
 } from './session';
 
 const settings = (p: Partial<PracticeSettings> = {}) => ({ ...defaultPracticeSettings(), ...p });
@@ -164,5 +166,55 @@ describe('session', () => {
       run(idle, { type: 'NEXT' }, { type: 'PREV' }, ...beats(3), { type: 'PAUSE', now: 1 }),
     ).toEqual(idle);
     expect(run(start(), { type: 'START', now: 5 }).lastTickAt).toBe(0);
+  });
+
+  it('tempo trainer: +5 BPM every 2 bars up to the target', () => {
+    const tempoTrainer = { enabled: true, step: 5, every: 2, unit: 'bars' as const, targetBpm: 72 };
+    let s = start({ tempoTrainer, bpm: 60 });
+    expect(s.config.tempoTrainer).not.toBeNull();
+    s = run(s, ...beats(8)); // bars 1 and 2
+    expect(s.bpm).toBe(60);
+    s = run(s, ...beats(1)); // downbeat of bar 3
+    expect(s.bpm).toBe(65);
+    s = run(s, ...beats(8, 4, 1)); // into bar 5
+    expect(s.bpm).toBe(70);
+    s = run(s, ...beats(8, 4, 1));
+    expect(s.bpm).toBe(72); // capped at the target
+  });
+
+  it('tempo trainer: per round', () => {
+    const tempoTrainer = {
+      enabled: true,
+      step: 4,
+      every: 1,
+      unit: 'rounds' as const,
+      targetBpm: 90,
+    };
+    let s = start({ tempoTrainer, bpm: 60, advance: 'manual' }, 2);
+    s = run(s, { type: 'NEXT' });
+    expect(s.bpm).toBe(60);
+    s = run(s, { type: 'NEXT' }); // round 2 starts
+    expect(roundNumber(s)).toBe(2);
+    expect(s.bpm).toBe(64);
+  });
+
+  it('tempo trainer is off when the target is not above the start tempo', () => {
+    const tempoTrainer = { enabled: true, step: 4, every: 1, unit: 'bars' as const, targetBpm: 50 };
+    expect(start({ tempoTrainer, bpm: 60 }).config.tempoTrainer).toBeNull();
+  });
+
+  it('knows the last beat before a change (change warning)', () => {
+    let s = start();
+    s = run(s, ...beats(2));
+    expect(upcomingBeatIsLast(s)).toBe(false);
+    s = run(s, ...beats(1, 4, 2));
+    expect(upcomingBeatIsLast(s)).toBe(true);
+    expect(onLastBeat(s)).toBe(false);
+    s = run(s, ...beats(1, 4, 3));
+    expect(onLastBeat(s)).toBe(true);
+    s = run(s, ...beats(1));
+    expect(currentIndex(s)).toBe(1);
+    expect(onLastBeat(s)).toBe(false);
+    expect(upcomingBeatIsLast(start({ advance: 'manual' }))).toBe(false);
   });
 });

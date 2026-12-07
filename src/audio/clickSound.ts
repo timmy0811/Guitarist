@@ -53,3 +53,33 @@ export function clickBuffer(
   }
   return buf;
 }
+
+/**
+ * FR-PS-14: the last beat before a chord change. A short two-tone "ding" that is clearly different
+ * from every click sound, at the same loudness as an accent.
+ */
+export function renderWarning(sampleRate: number): Float32Array {
+  const duration = 0.06;
+  const n = Math.round(duration * sampleRate);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sampleRate;
+    const attack = Math.min(1, t / 0.002);
+    const env = attack * Math.exp(-t * 45);
+    out[i] =
+      0.5 * env * (Math.sin(2 * Math.PI * 1760 * t) + 0.6 * Math.sin(2 * Math.PI * 2640 * t));
+  }
+  return out;
+}
+
+export function warningBuffer(ctx: BaseAudioContext): AudioBuffer {
+  const key = `warning:${ctx.sampleRate}`;
+  let buf = cache.get(key);
+  if (!buf) {
+    const samples = renderWarning(ctx.sampleRate);
+    buf = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+    buf.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
+    cache.set(key, buf);
+  }
+  return buf;
+}

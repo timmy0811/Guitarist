@@ -26,6 +26,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router';
 import { useWakeLock } from '@/app/wakeLock';
 import { BeatIndicator } from '@/audio/BeatIndicator';
+import { playChord } from '@/audio/guitarSynth';
 import { metronome } from '@/audio/metronome';
 import { isMicrophoneSupported, micErrorText, usePitchListener } from '@/audio/microphone';
 import { HEARD_FRAMES, isHeardCorrect } from '@/practice/listen';
@@ -42,6 +43,8 @@ import {
   createSession,
   currentIndex,
   nextIndex,
+  onLastBeat,
+  upcomingBeatIsLast,
   requiredBeats,
   roundNumber,
   sessionReducer,
@@ -139,6 +142,18 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   useEffect(() => metronome.onBeat((b) => dispatch({ type: 'BEAT', beatInBar: b.beatInBar })), []);
   useEffect(() => () => metronome.stop(), []);
 
+  // FR-PS-14: the metronome asks before each beat whether it is the last one before a change.
+  useEffect(() => {
+    if (!settings.changeWarning) return;
+    metronome.setWarnHook(() => upcomingBeatIsLast(stateRef.current));
+    return () => metronome.setWarnHook(null);
+  }, [settings.changeWarning]);
+
+  // FR-PS-13: the tempo trainer changes the BPM in the reducer; keep the metronome in step.
+  useEffect(() => {
+    if (metronome.running) metronome.setBpm(state.bpm);
+  }, [state.bpm]);
+
   // Elapsed time and minute limits.
   useEffect(() => {
     if (!running) return;
@@ -224,7 +239,8 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
       });
       rememberLastPractice(source);
     }
-    if (s.bpm !== settings.bpm) persistBpm(source, s.bpm);
+    // With the tempo trainer the start tempo is kept; otherwise a tempo change is remembered.
+    if (s.bpm !== settings.bpm && !s.config.tempoTrainer) persistBpm(source, s.bpm);
     navigate('/practice');
   };
 
@@ -345,6 +361,18 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         ? Math.min(1, state.itemsShown / len.value)
         : null;
   const capo = isNotes ? 0 : settings.capo;
+  /** FR-PS-14: the beat that just sounded is the last one before the change. */
+  const warnNow = settings.changeWarning && onLastBeat(state);
+
+  // FR-PS-15: strum the chord when it becomes the current one (also the first after the count-in).
+  const playedKey = useRef<string | null>(null);
+  const isRunning = state.status === 'running';
+  useEffect(() => {
+    if (!settings.chordSoundOnChange || !isRunning || cur.kind !== 'chord') return;
+    if (playedKey.current === itemShowKey) return;
+    playedKey.current = itemShowKey;
+    void playChord(cur.voicing, cur.chord.tuning, capo);
+  }, [settings.chordSoundOnChange, isRunning, itemShowKey, cur, capo]);
   const counter =
     state.config.sessionLength.kind === 'items'
       ? `${state.itemsShown} of ${state.config.sessionLength.value}`
@@ -363,8 +391,11 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
             icon={<span aria-hidden="true">−</span>}
             onClick={() => setBpm(state.bpm - 1)}
           />
-          <span className={styles.bpmValue} aria-live="polite">
+          <span className={styles.bpmValue} aria-live="polite" data-testid="bpm">
             {state.bpm} BPM
+            {state.config.tempoTrainer ? (
+              <span className={styles.bpmTarget}> → {state.config.tempoTrainer.target}</span>
+            ) : null}
           </span>
           <IconButton
             aria-label="Faster"
@@ -447,6 +478,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
             }
             showDiagram={starting ? showCurrent : !hideNextDiagram}
             capo={capo}
+            warn={!starting && warnNow}
             substitutes={starting && cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
           />
         </div>
@@ -473,7 +505,11 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
             />
           }
           {showNext && nxt ? (
-            <aside className={styles.next} aria-label="Next">
+            <aside
+              className={cx(styles.next, warnNow && styles.warn)}
+              aria-label="Next"
+              data-warn={warnNow || undefined}
+            >
               <span className={styles.paneLabel}>Next</span>
               <span className={styles.nextName} data-testid="next-name">
                 {itemName(nxt)}
@@ -699,7 +735,10 @@ function BigChord({
   showDiagram,
   capo,
   substitutes = [],
+  warn = false,
 }: {
+  /** Last beat before the change: the next chord is marked (FR-PS-14). */
+  warn?: boolean;
   label: string;
   item: PracticeItem;
   testId: string;
@@ -709,7 +748,11 @@ function BigChord({
   substitutes?: Chord[];
 }) {
   return (
-    <section className={styles.nextBig} aria-label={label}>
+    <section
+      className={cx(styles.nextBig, warn && styles.warn)}
+      aria-label={label}
+      data-warn={warn || undefined}
+    >
       {header}
       <span className={styles.paneLabel}>{label}</span>
       <span className={styles.name} data-testid={testId}>

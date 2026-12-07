@@ -1,4 +1,7 @@
 import type { OrderMode, PracticeSettings, SessionLength, TimeSignature } from '@/model/types';
+
+export const MIN_SESSION_BPM = 30;
+export const MAX_SESSION_BPM = 240;
 import {
   seqCurrent,
   seqInit,
@@ -25,6 +28,8 @@ export interface SessionConfig {
   sessionLength: SessionLength;
   /** Beats of count-in before the first item (0 = start immediately). */
   countInBeats: number;
+  /** FR-PS-13: raise BPM by `step` every `every` bars/rounds until `target`. */
+  tempoTrainer: { step: number; every: number; unit: 'bars' | 'rounds'; target: number } | null;
 }
 
 export interface SessionState {
@@ -42,6 +47,8 @@ export interface SessionState {
   lastTickAt: number | null;
   /** Answer/diagram revealed for the current item ("reveal on tap"). */
   revealed: boolean;
+  /** Bars started while running (tempo trainer). */
+  barsStarted: number;
 }
 
 export type SessionEvent =
@@ -70,6 +77,15 @@ export function configFromSettings(
     durationBars,
     sessionLength: settings.sessionLength,
     countInBeats: countIn ? bpb : 0,
+    tempoTrainer:
+      settings.tempoTrainer.enabled && settings.tempoTrainer.targetBpm > settings.bpm
+        ? {
+            step: settings.tempoTrainer.step,
+            every: settings.tempoTrainer.every,
+            unit: settings.tempoTrainer.unit,
+            target: settings.tempoTrainer.targetBpm,
+          }
+        : null,
   };
 }
 
@@ -93,12 +109,29 @@ export function createSession(
     elapsedMs: 0,
     lastTickAt: null,
     revealed: false,
+    barsStarted: 0,
   };
 }
 
 export const currentIndex = (s: SessionState) => seqCurrent(s.seq);
 export const nextIndex = (s: SessionState) => seqPeekNext(s.seq);
 export const roundNumber = (s: SessionState) => seqRound(s.seq);
+
+/**
+ * FR-PS-14: true if the *coming* beat is the last one of the current item in auto mode, i.e. the
+ * chord changes on the beat after it. Asked by the metronome when it schedules a beat.
+ */
+export function upcomingBeatIsLast(s: SessionState): boolean {
+  if (s.status !== 'running' || s.config.advance !== 'auto') return false;
+  return s.beatsOnItem + 1 === requiredBeats(s);
+}
+
+/** FR-PS-14: the beat that just sounded is the last one before the change. */
+export function onLastBeat(s: SessionState): boolean {
+  return (
+    s.status === 'running' && s.config.advance === 'auto' && s.beatsOnItem === requiredBeats(s)
+  );
+}
 
 /** Beats the current item lasts in auto mode. */
 export function requiredBeats(s: SessionState): number {
@@ -122,11 +155,27 @@ function finish(s: SessionState): SessionState {
   return { ...s, status: 'finished', lastTickAt: null, beatInBar: -1 };
 }
 
+/** Tempo trainer step: +step BPM, never above the target. */
+function speedUp(s: SessionState): SessionState {
+  const t = s.config.tempoTrainer;
+  if (!t || s.bpm >= t.target) return s;
+  return { ...s, bpm: Math.min(t.target, s.bpm + t.step) };
+}
+
+/** A downbeat while running: counts the bar and speeds up every `every` bars. */
+function onDownbeat(s: SessionState): SessionState {
+  const next = { ...s, barsStarted: s.barsStarted + 1 };
+  const t = s.config.tempoTrainer;
+  if (t?.unit === 'bars' && next.barsStarted > 1 && (next.barsStarted - 1) % t.every === 0)
+    return speedUp(next);
+  return next;
+}
+
 /** Moves to the next item, or finishes when the item limit is reached. */
 function advance(s: SessionState): SessionState {
   const len = s.config.sessionLength;
   if (len.kind === 'items' && s.itemsShown >= len.value) return finish(s);
-  return {
+  const moved: SessionState = {
     ...s,
     seq: seqNext(s.seq),
     itemsShown: s.itemsShown + 1,
@@ -134,6 +183,11 @@ function advance(s: SessionState): SessionState {
     beatsOnItem: 0,
     revealed: false,
   };
+  const t = s.config.tempoTrainer;
+  const round = seqRound(moved.seq);
+  if (t?.unit === 'rounds' && round > seqRound(s.seq) && (round - 1) % t.every === 0)
+    return speedUp(moved);
+  return moved;
 }
 
 export function sessionReducer(s: SessionState, e: SessionEvent): SessionState {
@@ -156,16 +210,23 @@ export function sessionReducer(s: SessionState, e: SessionEvent): SessionState {
         if (s.countInLeft > 0) {
           return { ...s, countInLeft: s.countInLeft - 1, beatInBar: e.beatInBar, beatsOnItem: 0 };
         }
-        return { ...s, status: 'running', beatInBar: e.beatInBar, beatsOnItem: 1 };
+        const started = {
+          ...s,
+          status: 'running' as const,
+          beatInBar: e.beatInBar,
+          beatsOnItem: 1,
+        };
+        return e.beatInBar === 0 ? onDownbeat(started) : started;
       }
       if (s.status !== 'running') return s;
-      const withBeat = { ...s, beatInBar: e.beatInBar };
+      const beat = { ...s, beatInBar: e.beatInBar };
+      const withBeat = e.beatInBar === 0 ? onDownbeat(beat) : beat;
       if (s.config.advance === 'manual') return withBeat;
-      if (s.beatsOnItem >= requiredBeats(s)) {
+      if (withBeat.beatsOnItem >= requiredBeats(withBeat)) {
         const next = advance(withBeat);
         return next.status === 'finished' ? next : { ...next, beatsOnItem: 1 };
       }
-      return { ...withBeat, beatsOnItem: s.beatsOnItem + 1 };
+      return { ...withBeat, beatsOnItem: withBeat.beatsOnItem + 1 };
     }
     case 'NEXT':
       if (s.status === 'idle' || s.status === 'countIn') return s;
@@ -182,7 +243,10 @@ export function sessionReducer(s: SessionState, e: SessionEvent): SessionState {
     case 'STOP':
       return finish(addTime(s, e.now));
     case 'SET_BPM':
-      return { ...s, bpm: Math.min(240, Math.max(30, Math.round(e.bpm))) };
+      return {
+        ...s,
+        bpm: Math.min(MAX_SESSION_BPM, Math.max(MIN_SESSION_BPM, Math.round(e.bpm))),
+      };
     case 'TICK_TIME':
       return checkTimeLimit(addTime(s, e.now));
     case 'REVEAL':

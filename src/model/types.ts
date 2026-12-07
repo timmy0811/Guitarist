@@ -114,6 +114,21 @@ export interface PracticeSettings {
   sessionLength: SessionLength;
   capo: number; // 0..12
   substitutionMode: boolean;
+  /** FR-PS-13: raise the tempo step by step while practicing. */
+  tempoTrainer: TempoTrainer;
+  /** FR-PS-14: mark (and sound) the last beat before a change. */
+  changeWarning: boolean;
+  /** FR-PS-15: strum the new chord when it changes (chord sessions). */
+  chordSoundOnChange: boolean;
+}
+
+export interface TempoTrainer {
+  enabled: boolean;
+  /** BPM added per step. */
+  step: number;
+  every: number;
+  unit: 'bars' | 'rounds';
+  targetBpm: number;
 }
 
 export interface ChordSetItem {

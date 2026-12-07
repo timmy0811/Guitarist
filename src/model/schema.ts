@@ -155,6 +155,15 @@ export const PracticeSettingsSchema: z.ZodType<PracticeSettings> = z.object({
   ]),
   capo: z.number().int().min(0).max(12),
   substitutionMode: z.boolean(),
+  tempoTrainer: z.object({
+    enabled: z.boolean(),
+    step: z.number().int().min(1).max(40),
+    every: z.number().int().min(1).max(64),
+    unit: z.enum(['bars', 'rounds']),
+    targetBpm: z.number().min(30).max(240),
+  }),
+  changeWarning: z.boolean(),
+  chordSoundOnChange: z.boolean(),
 });
 
 const setBase = {
