@@ -3,11 +3,13 @@ import { expect, test } from '@playwright/test';
 import { importFixture } from './helpers';
 
 const PAGES = [
+  ['Home', '/#/'],
   ['My Chords', '/#/chords'],
   ['Chord detail', '/#/chords/lib%3AC-maj'],
   ['Library', '/#/library'],
   ['Editor', '/#/editor/new?from=lib%3AF-maj'],
   ['Practice', '/#/practice'],
+  ['Practice log', '/#/practice/log'],
   ['Set editor', '/#/practice/sets/set-0'],
   ['Session', '/#/practice/session?source=set%3Aset-0'],
   ['Notes', '/#/notes'],

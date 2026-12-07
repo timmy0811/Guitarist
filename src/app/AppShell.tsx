@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { SearchDialog } from '@/features/search/SearchDialog';
 import { cx } from '@/ui';
 import styles from './AppShell.module.css';
@@ -29,7 +29,10 @@ export function AppShell({ navFooter, banner }: { navFooter?: ReactNode; banner?
   return (
     <div className={styles.shell}>
       <nav className={styles.nav} aria-label="Main">
-        <div className={styles.brand}>Guitarist</div>
+        <Link to="/" className={styles.brand}>
+          <BrandMark />
+          Guitarist
+        </Link>
         <button
           type="button"
           className={cx(styles.link, styles.search)}
@@ -47,6 +50,7 @@ export function AppShell({ navFooter, banner }: { navFooter?: ReactNode; banner?
             <li key={to}>
               <NavLink
                 to={to}
+                end={to === '/'}
                 className={({ isActive }) => cx(styles.link, isActive && styles.active)}
               >
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -66,5 +70,30 @@ export function AppShell({ navFooter, banner }: { navFooter?: ReactNode; banner?
       </div>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
+  );
+}
+
+/** Small chord box, same drawing as the app icon. */
+function BrandMark() {
+  return (
+    <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" rx="5" fill="var(--accent)" />
+      <g stroke="var(--accent-contrast)" fill="none" strokeLinecap="square">
+        <line x1="6" y1="6.5" x2="18" y2="6.5" strokeWidth="1.8" />
+        <g strokeWidth="1">
+          <line x1="6" y1="11" x2="18" y2="11" />
+          <line x1="6" y1="15" x2="18" y2="15" />
+          <line x1="6" y1="19" x2="18" y2="19" />
+          <line x1="6" y1="6.5" x2="6" y2="19" />
+          <line x1="10" y1="6.5" x2="10" y2="19" />
+          <line x1="14" y1="6.5" x2="14" y2="19" />
+          <line x1="18" y1="6.5" x2="18" y2="19" />
+        </g>
+      </g>
+      <g fill="var(--accent-contrast)">
+        <circle cx="10" cy="13" r="1.6" />
+        <circle cx="14" cy="9" r="1.6" />
+      </g>
+    </svg>
   );
 }

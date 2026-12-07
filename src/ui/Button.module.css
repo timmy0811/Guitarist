@@ -64,6 +64,24 @@
   color: var(--danger-contrast);
 }
 
+.play {
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.play:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.play:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+/* The play triangle looks off-centre when centred by its box. */
+.play > :global(.lucide-play) {
+  margin-left: 2px;
+}
+
 .iconOnly.sm {
   width: 28px;
   padding: 0;

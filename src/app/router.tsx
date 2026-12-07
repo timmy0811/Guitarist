@@ -3,6 +3,7 @@ import { createHashRouter, Navigate, type RouteObject } from 'react-router';
 import { ChordDetailPage } from '@/features/chords/ChordDetailPage';
 import { MyChordsPage } from '@/features/chords/MyChordsPage';
 import { EditorPage } from '@/features/editor/EditorPage';
+import { HomePage } from '@/features/home/HomePage';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { NotesPage } from '@/features/notes/NotesPage';
 import { PracticePage } from '@/features/practice/PracticePage';
@@ -33,7 +34,7 @@ export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     children: [
-      { index: true, element: <Navigate to="/chords" replace /> },
+      { index: true, element: <HomePage /> },
       { path: '/chords', element: <MyChordsPage /> },
       { path: '/chords/:chordId', element: <ChordDetailPage /> },
       { path: '/library', element: <LibraryPage /> },
@@ -47,7 +48,7 @@ export const routes: RouteObject[] = [
       { path: '/notes', element: <NotesPage /> },
       { path: '/songs', element: <SongsPage /> },
       { path: '/settings', element: <SettingsPage /> },
-      { path: '*', element: <Navigate to="/chords" replace /> },
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
   ...devRoutes,

@@ -2,11 +2,11 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f7f5;
+  --bg: #f6f5f1;
   --surface: #ffffff;
-  --surface-2: #f0f0ee;
-  --border: #e2e2de;
-  --border-strong: #c9c9c4;
+  --surface-2: #efeee9;
+  --border: #e3e1db;
+  --border-strong: #c9c7c0;
   --text: #1b1b1d;
   --text-muted: #6b6b70;
   --accent: #2f6b8a;

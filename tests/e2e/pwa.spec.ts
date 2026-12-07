@@ -18,11 +18,11 @@ test('has a manifest and works offline after the first load', async ({ page, con
 
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload(); // let the service worker control the page
-  await expect(page.getByRole('heading', { name: 'My Chords' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'My Chords' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
   await page.getByRole('link', { name: 'Library' }).click();
   await expect(page.getByRole('link', { name: /^Am :/ })).toBeVisible();
   await context.setOffline(false);

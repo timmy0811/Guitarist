@@ -27,6 +27,7 @@ import { selectChordMap } from '@/store/selectors';
 import { StatusFilter } from '@/features/status/StatusFilter';
 
 const icon = { size: 18, strokeWidth: 1.75 };
+const playIcon = { size: 16, strokeWidth: 1.75, fill: 'currentColor' };
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 export function PracticePage() {
@@ -66,7 +67,8 @@ export function PracticePage() {
     <li key={s.id} className={styles.row}>
       <IconButton
         aria-label={`Start ${s.title}`}
-        icon={<Play {...icon} />}
+        variant="play"
+        icon={<Play {...playIcon} />}
         disabled={s.items.length === 0}
         onClick={() => navigate(sessionUrl(`set:${s.id}`))}
       />
@@ -103,7 +105,8 @@ export function PracticePage() {
     <li className={styles.row}>
       <IconButton
         aria-label={`Start ${title}`}
-        icon={<Play {...icon} />}
+        variant="play"
+        icon={<Play {...playIcon} />}
         disabled={count === 0}
         onClick={() => navigate(sessionUrl(kind === 'chords' ? 'all-chords' : 'all-notes'))}
       />
@@ -191,7 +194,8 @@ export function PracticePage() {
           <li className={styles.row}>
             <IconButton
               aria-label="Open One-minute changes"
-              icon={<Play {...icon} />}
+              variant="play"
+              icon={<Play {...playIcon} />}
               onClick={() => navigate('/practice/one-minute')}
             />
             <div className={styles.rowText}>
@@ -206,7 +210,8 @@ export function PracticePage() {
           <li className={styles.row}>
             <IconButton
               aria-label="Open Practice log"
-              icon={<History {...icon} />}
+              variant="play"
+              icon={<History size={16} strokeWidth={1.75} />}
               onClick={() => navigate('/practice/log')}
             />
             <div className={styles.rowText}>
@@ -318,7 +323,8 @@ function WeakChordsRow() {
     <li className={styles.row}>
       <IconButton
         aria-label="Start Weak chords"
-        icon={<Play size={18} strokeWidth={1.75} />}
+        variant="play"
+        icon={<Play {...playIcon} />}
         onClick={() => navigate(sessionUrl('weak-chords'))}
       />
       <div className={styles.rowText}>

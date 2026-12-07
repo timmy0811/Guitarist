@@ -68,7 +68,8 @@ test('practice log lists finished sessions and chord stats count them', async ({
 
   await page.getByRole('button', { name: 'Open Practice log' }).click();
   const table = page.getByRole('table', { name: 'Practice sessions' });
-  await expect(table.getByRole('row')).toHaveCount(2);
+  // Header, the day row and the session.
+  await expect(table.getByRole('row')).toHaveCount(3);
   await expect(table).toContainText('All chords random');
 
   await page.keyboard.press('/');

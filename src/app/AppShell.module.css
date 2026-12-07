@@ -16,9 +16,24 @@
 }
 
 .brand {
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  align-self: flex-start;
+  margin: 0 var(--sp-1) var(--sp-4);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius);
+  font-weight: 650;
   font-size: var(--fs-md);
-  padding: 0 var(--sp-3) var(--sp-4);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mark {
+  width: 24px;
+  height: 24px;
+  flex: none;
 }
 
 .list {
@@ -147,6 +162,13 @@
     padding: 0 2px;
     border-radius: 0;
     font-size: 11px;
+  }
+
+  .link > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .active,

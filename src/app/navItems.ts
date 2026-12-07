@@ -1,4 +1,13 @@
-import { Grid3x3, Library, ListMusic, Music, Settings, Timer, type LucideIcon } from 'lucide-react';
+import {
+  Grid3x3,
+  House,
+  Library,
+  ListMusic,
+  Music,
+  Settings,
+  Timer,
+  type LucideIcon,
+} from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -7,8 +16,9 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
-/** Navigation order per §4: My Chords · Library · Practice · Notes · Songs · Settings. */
+/** Navigation order: Home, then §4: My Chords · Library · Practice · Notes · Songs · Settings. */
 export const NAV_ITEMS: NavItem[] = [
+  { to: '/', label: 'Home', shortLabel: 'Home', icon: House },
   { to: '/chords', label: 'My Chords', shortLabel: 'Chords', icon: Music },
   { to: '/library', label: 'Library', shortLabel: 'Library', icon: Library },
   { to: '/practice', label: 'Practice', shortLabel: 'Practice', icon: Timer },

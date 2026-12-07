@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const TABS = [
+  ['Home', '/'],
   ['My Chords', '/chords'],
   ['Library', '/library'],
   ['Practice', '/practice'],
@@ -11,11 +12,11 @@ const TABS = [
 
 test('clicks through all tabs on desktop', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/#\/chords$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const [label, path] of TABS) {
     await nav.getByRole('link', { name: label }).click();
-    await expect(page).toHaveURL(new RegExp(`#${path}$`));
+    await expect(page).toHaveURL(new RegExp(path === '/' ? '(#/?)?$' : `#${path}$`));
     await expect(nav.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
@@ -25,7 +26,10 @@ test('keyboard navigation reaches the tabs', async ({ page }) => {
   await page.goto('/#/chords');
   await expect(page.getByRole('link', { name: 'My Chords' })).toBeVisible();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Guitarist' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Search' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Library' })).toBeFocused();
