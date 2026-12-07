@@ -10,7 +10,8 @@ A practice companion for beginner guitarists: keep track of your chords, look up
 ## Keyboard shortcuts
 
 - `/` – search chords (anywhere outside a practice session)
-- In a session: `Space` start/pause (manual mode: next), `←` `→` previous/next, `↑` `↓` tempo (Shift ±5), `H` hide diagrams, `M` metronome sound, `R` reveal, `F` full screen, `Esc` stop
+- In a session: `Space` start/pause (manual mode: next), `←` `→` previous/next, `↑` `↓` tempo (Shift ±5), `H` hide diagrams, `M` metronome sound, `R` reveal, `Y` / `N` got it / missed (note self-check), `F` full screen, `Esc` stop
+- Chord editor, with the diagram focused: arrows move the cursor, `Enter` places or removes a dot (o/x on the top row), `1`–`4` / `T` / `0` finger, `X` / `O` mute or open the string
 - One-minute changes: `Space` counts a change
 
 ## Requirements

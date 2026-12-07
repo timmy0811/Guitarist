@@ -5,6 +5,9 @@
 - **P4.3 data file:** two Chromium profiles pointing at the same file on a shared folder: (1) change in A appears in B after focusing B; (2) edits in both before sync → conflict dialog; (3) unplug the share → "Not saved to file", plug in → recovers.
 - **P11 metronome:** listen at 60 and 200 BPM for 5 min each in `#/dev/ui` (dev server) while switching routes in another window; no audible drift or stutter. (Automated: 10 beats in 5 s at 120 BPM in headless Chromium.)
 - **P18.2 Lighthouse:** not run here. The same checks are automated instead (see the P18.2 checklist below). Optionally run Lighthouse in Chrome DevTools on `npm run build && npm run preview` to confirm "installable" and an Accessibility score ≥ 95.
+- **P25.1 WebDAV on the real NAS:** host the build over HTTPS, enable WebDAV + CORS (README), connect a phone and a desktop to the same file, check that a change on one shows on the other and that editing both offline gives the conflict dialog.
+- **P25.2 tuner with a real guitar:** tested with synthetic tones only. Check each open string reads "In tune" on a tuned guitar and that the needle is steady enough; note recognition in a note session with real playing.
+- **P25.3 change warning sound:** listen whether the warning tone on the last beat is clear but not annoying at your usual volume.
 - **Keyboard-only walkthrough:** the key flows are covered by e2e tests (navigation, set reordering, session shortcuts, fretboard buttons, dialogs). A full manual pass of every page is still recommended.
 
 ## P18.2 checklist (2026-12-06)
