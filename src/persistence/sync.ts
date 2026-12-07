@@ -22,6 +22,23 @@ import {
 } from './dataFile';
 import { debounce } from './debounce';
 import { decideSync } from './syncDecision';
+import {
+  forgetWebDavConfig,
+  loadWebDavConfig,
+  storeWebDavConfig,
+  WebDavAdapter,
+  WebDavError,
+  type WebDavConfig,
+} from './webdav';
+
+/** A data file chosen in Settings, read and validated, waiting for "Replace local data?". */
+export interface PickedFile {
+  adapter: DataFileAdapter;
+  doc: AppDocument;
+  lastModified: number;
+  /** Remembers the file on this device once confirmed. */
+  remember: () => Promise<void>;
+}
 
 export type SyncStatus =
   | 'none' // no data file linked
@@ -32,7 +49,10 @@ export type SyncStatus =
   | 'conflict';
 
 export interface SyncUiState {
+  /** File System Access API available (desktop Chromium). WebDAV works everywhere. */
   supported: boolean;
+  /** Which kind of data file is linked. */
+  kind: 'file' | 'webdav' | null;
   status: SyncStatus;
   fileName: string | null;
   lastSavedAt: string | null;
@@ -43,6 +63,7 @@ export interface SyncUiState {
 
 export const useSyncStore = create<SyncUiState>(() => ({
   supported: isFileAccessSupported(),
+  kind: null,
   status: 'none',
   fileName: null,
   lastSavedAt: null,
@@ -83,19 +104,29 @@ export class SyncController {
     await this.persistState(this.state);
   }
 
-  /** Startup: restore the stored handle and check it, or ask for permission. */
+  /** Startup: restore the stored handle or server and check it, or ask for permission. */
   async init(): Promise<void> {
-    if (!isFileAccessSupported()) return;
-    const handle = await loadStoredHandle().catch(() => undefined);
-    if (!handle) return;
-    this.handle = handle;
-    this.state = await loadFileState();
-    this.setUi({ fileName: handle.name, lastSavedAt: this.state.lastSavedAt });
-    if (await hasPermission(handle).catch(() => false)) {
-      this.attach(new FileHandleAdapter(handle));
+    const handle = isFileAccessSupported()
+      ? await loadStoredHandle().catch(() => undefined)
+      : undefined;
+    if (handle) {
+      this.handle = handle;
+      this.state = await loadFileState();
+      this.setUi({ kind: 'file', fileName: handle.name, lastSavedAt: this.state.lastSavedAt });
+      if (await hasPermission(handle).catch(() => false)) {
+        this.attach(new FileHandleAdapter(handle));
+        await this.check();
+      } else {
+        this.setUi({ status: 'needsPermission' });
+      }
+      return;
+    }
+    const server = await loadWebDavConfig().catch(() => undefined);
+    if (server) {
+      this.state = await loadFileState();
+      this.setUi({ lastSavedAt: this.state.lastSavedAt });
+      this.attach(new WebDavAdapter(server));
       await this.check();
-    } else {
-      this.setUi({ status: 'needsPermission' });
     }
   }
 
@@ -112,18 +143,30 @@ export class SyncController {
   attach(adapter: DataFileAdapter, state?: FileSyncState) {
     this.adapter = adapter;
     if (state) this.state = state;
-    this.setUi({ fileName: adapter.name, status: 'saved', errorMessage: null });
+    this.setUi({
+      kind: adapter instanceof WebDavAdapter ? 'webdav' : 'file',
+      fileName: adapter.name,
+      status: 'saved',
+      errorMessage: null,
+    });
     this.startWatching();
   }
 
   /** "Create data file…": writes the current data to a new file. */
   async createFile(): Promise<void> {
     const handle = await pickNewDataFile();
-    const adapter = new FileHandleAdapter(handle);
+    await this.linkNew(new FileHandleAdapter(handle), async () => {
+      this.handle = handle;
+      await storeHandle(handle);
+    });
+  }
+
+  /** Writes the current data to a new data file and links it. */
+  private async linkNew(adapter: DataFileAdapter, remember: () => Promise<void>) {
     const doc = useStore.getState().doc;
     const { lastModified } = await adapter.write(serializeDocument(doc));
-    this.handle = handle;
-    await storeHandle(handle);
+    await this.forgetLinked();
+    await remember();
     this.state = { ...EMPTY_FILE_STATE };
     await this.saveState({
       lastFileModified: lastModified,
@@ -138,21 +181,39 @@ export class SyncController {
   }
 
   /** "Open data file…" step 1: pick and validate. The UI then asks "Replace local data with the file?". */
-  async pickFile(): Promise<{
-    handle: FileSystemFileHandle;
-    doc: AppDocument;
-    lastModified: number;
-  }> {
+  async pickFile(): Promise<PickedFile> {
     const handle = await pickExistingDataFile();
-    const { text, lastModified } = await new FileHandleAdapter(handle).read();
+    return this.readPicked(new FileHandleAdapter(handle), async () => {
+      this.handle = handle;
+      await storeHandle(handle);
+    });
+  }
+
+  private async readPicked(
+    adapter: DataFileAdapter,
+    remember: () => Promise<void>,
+  ): Promise<PickedFile> {
+    const { text, lastModified } = await adapter.read();
     const doc = migrate(JSON.parse(text));
-    return { handle, doc, lastModified };
+    return { adapter, doc, lastModified, remember };
+  }
+
+  /**
+   * "Connect" to a server file (WebDAV). If the file exists it is read and returned for the
+   * "Replace local data?" question; otherwise it is created from the local data (returns null).
+   */
+  async connectServer(config: WebDavConfig): Promise<PickedFile | null> {
+    const adapter = new WebDavAdapter(config);
+    const remember = () => storeWebDavConfig(config);
+    if (await adapter.exists()) return this.readPicked(adapter, remember);
+    await this.linkNew(adapter, remember);
+    return null;
   }
 
   /** "Open data file…" step 2, after the user confirmed. */
-  async openFile(picked: { handle: FileSystemFileHandle; doc: AppDocument; lastModified: number }) {
-    this.handle = picked.handle;
-    await storeHandle(picked.handle);
+  async openFile(picked: PickedFile) {
+    await this.forgetLinked();
+    await picked.remember();
     useStore.getState().actions.replaceDocument(picked.doc);
     this.state = { ...EMPTY_FILE_STATE };
     await this.saveState({
@@ -162,17 +223,24 @@ export class SyncController {
       syncedRevision: picked.doc.revision,
       lastSavedAt: nowIso(),
     });
-    this.attach(new FileHandleAdapter(picked.handle));
+    this.attach(picked.adapter);
     this.setUi({ lastSavedAt: this.state.lastSavedAt });
   }
 
-  async disconnect(): Promise<void> {
+  /** Only one data file is linked at a time: drop the previous one (file handle or server). */
+  private async forgetLinked() {
     this.stopWatching();
     this.adapter = null;
     this.handle = null;
-    this.state = { ...EMPTY_FILE_STATE };
     await forgetDataFile();
+    await forgetWebDavConfig();
+  }
+
+  async disconnect(): Promise<void> {
+    await this.forgetLinked();
+    this.state = { ...EMPTY_FILE_STATE };
     this.setUi({
+      kind: null,
       status: 'none',
       fileName: null,
       lastSavedAt: null,
@@ -244,7 +312,9 @@ export class SyncController {
         errorMessage:
           e instanceof SyntaxError
             ? "The data file couldn't be read. Fix or replace it, or disconnect it."
-            : "Couldn't save to the data file. Retrying when the file is reachable.",
+            : e instanceof WebDavError && e.status !== null
+              ? `${e.message} Retrying.`
+              : "Couldn't save to the data file. Retrying when the file is reachable.",
       });
     }
   }

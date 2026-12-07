@@ -23,6 +23,7 @@ export const DEVICE_KEYS = {
   fileState: 'device:fileState',
   lastExport: 'device:lastExport',
   lastSetId: 'device:lastSetId',
+  webdav: 'device:webdav',
 } as const;
 
 export type LoadResult =

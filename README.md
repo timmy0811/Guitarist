@@ -69,9 +69,25 @@ The data always stays in the browser on this device as well, so you can keep pra
 
 **Backups:** Settings → Backup → **Export** downloads a JSON file. **Import…** can replace or merge.
 
-## Phones and tablets
+## Phones and tablets (WebDAV)
 
-Mobile browsers can't link a data file. Using the shared data on a phone or tablet requires hosting the built app on the NAS behind HTTPS and a WebDAV connection. This is planned for a later version (Phase 25 in the plan). Until then, use export/import to move data.
+Mobile browsers (and Firefox/Safari) can't link a file directly. Instead, the app can keep its data file on a **WebDAV** server – most NAS systems have one (Synology: "WebDAV Server" package, QNAP: "WebDAV" in File Station, Nextcloud: built in).
+
+1. **Host the app over HTTPS.** Phones only install PWAs, use the microphone and talk to HTTPS servers from an HTTPS page. Run `npm run build` and copy `dist/` to a web server on the NAS (e.g. Synology Web Station) with a certificate (Let's Encrypt via the NAS, or a reverse proxy). Plain `http://` only works on `localhost`.
+2. **Enable WebDAV over HTTPS** on the NAS and create a folder, e.g. `guitarist/`, with a user that may read and write it.
+3. **Allow the app's address (CORS).** The browser only lets the app talk to the WebDAV server if the server answers with these headers (for every method, including the `OPTIONS` preflight):
+
+   ```
+   Access-Control-Allow-Origin: https://<where the app is hosted>
+   Access-Control-Allow-Methods: GET, HEAD, PUT, OPTIONS
+   Access-Control-Allow-Headers: Authorization, Content-Type
+   Access-Control-Expose-Headers: ETag, Last-Modified
+   ```
+
+   Hosting the app on the same address and port as WebDAV avoids CORS entirely. Otherwise add the headers in the NAS's reverse proxy (Synology: Control Panel → Login Portal → Advanced → Reverse Proxy → Custom Header).
+4. In the app: **Settings → Data → Connect to server…**, enter the full file address (e.g. `https://nas.example:5006/guitarist/guitarist-data.json`), user name and password. If the file doesn't exist it is created with the data on this device; otherwise the app asks whether to replace the local data with the file.
+
+The password is stored in this browser on this device only (IndexedDB), in plain form – use a NAS user that can only reach the Guitarist folder. Syncing works like the desktop data file: changes are written about a second later, the file is checked on focus and every 30 s, and if both sides changed you are asked which to keep. A desktop can use either a linked file or the server; only one is linked at a time.
 
 ## Project layout
 

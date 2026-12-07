@@ -47,3 +47,7 @@ The plan's `Barre { fromString, toString }` uses `toString`, which shadows `Obje
 - **Session start**: before the first chord is played (not started / counting in) nothing is "now", so the first chord is shown large in the centre with the count-in above it. "Now" + "Next" appear once the first chord starts.
 - **Diagram centring**: the diagram's SVG frame had a wider margin on the left (base-fret label) and top (o/x markers) than on the right/bottom. Margins are now mirrored so the grid sits in the middle of its box.
 - **Library "In My Chords"**: green (`--owned`, `--owned-soft`) instead of the accent colour, so it does not look like a selection.
+
+## Version 3 (2026-12-07)
+
+- **WebDAV (P25.1)**: the sync controller compares a number per file version. WebDAV's Last-Modified has one-second resolution, so the adapter uses a hash of the ETag instead (falls back to Last-Modified, then to a hash of the content). The server must expose `ETag` via CORS (`Access-Control-Expose-Headers`), otherwise a HEAD returns no version and the adapter downloads the file to compare. Credentials are stored per device in IndexedDB in plain form (documented in the README); there is no safer place in a browser without a backend. Hosting on the NAS itself is a deployment step, described in the README – nothing in the app depends on where it is hosted.
