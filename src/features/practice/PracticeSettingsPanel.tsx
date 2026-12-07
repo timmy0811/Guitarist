@@ -272,6 +272,20 @@ export function PracticeSettingsPanel({
           />
         )}
         {notes ? (
+          <>
+            <Toggle
+              label="Play the note when the answer is shown"
+              checked={settings.noteSoundOnReveal}
+              onChange={(noteSoundOnReveal) => onChange({ noteSoundOnReveal })}
+            />
+            <Toggle
+              label="Self-check (got it / missed)"
+              checked={settings.selfCheck}
+              onChange={(selfCheck) => onChange({ selfCheck })}
+            />
+          </>
+        ) : null}
+        {notes ? (
           <Toggle
             label="Reveal answer automatically"
             checked={settings.revealAutomatically}

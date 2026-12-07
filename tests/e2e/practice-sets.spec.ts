@@ -63,3 +63,14 @@ test('tuning dialog lists the six strings', async ({ page }) => {
     'true',
   );
 });
+
+test('weak chords: practises the chords with the lowest status', async ({ page }) => {
+  await page.goto('/#/chords');
+  await page.getByRole('button', { name: 'Add beginner chords' }).click();
+  await page.goto('/#/practice');
+  const weak = page.getByTestId('weak-chords');
+  await expect(weak).toContainText('settings of All chords random');
+  await page.getByRole('button', { name: 'Start Weak chords' }).click();
+  await expect(page).toHaveURL(/source=weak-chords/);
+  await expect(page.getByText('Weak chords', { exact: true })).toBeVisible();
+});

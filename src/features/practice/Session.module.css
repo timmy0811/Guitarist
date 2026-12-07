@@ -371,3 +371,9 @@
   color: var(--text-muted);
   font-weight: 400;
 }
+
+.selfCheck {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: center;
+}

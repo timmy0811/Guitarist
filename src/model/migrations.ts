@@ -40,6 +40,7 @@ function fillDefaults(raw: Record<string, unknown>): Record<string, unknown> {
     if (out[key] === undefined) out[key] = [];
   }
   if (out.knownNotes === undefined) out.knownNotes = { positions: [] };
+  if (!isObject(out.noteStats)) out.noteStats = {};
   if (typeof out.revision !== 'number') out.revision = 0;
   if (typeof out.updatedAt !== 'string') out.updatedAt = new Date(0).toISOString();
 

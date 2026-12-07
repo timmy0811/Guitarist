@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { PracticeSet } from '@/model/types';
 import { itemsFromKnownNotes } from '@/practice/items';
+import { weakChords } from '@/practice/weak';
 import { useActions, useStore } from '@/store';
 import { Button, Dialog, IconButton, PageHeader, Select, useToast } from '@/ui';
 import { NOTE_TYPE_LABEL, NOTE_TYPE_OPTIONS, ORDER_LABEL, sessionUrl } from './orderLabels';
@@ -155,6 +156,7 @@ export function PracticePage() {
               : 'Add chords to My Chords first',
             doc.myChords.length,
           )}
+          <WeakChordsRow />
           {chordSets.map(setRow)}
         </ul>
       </section>
@@ -297,5 +299,32 @@ function BuiltInSettingsDialog({
         </div>
       )}
     </Dialog>
+  );
+}
+
+/** FR-PR-08: practise the weakest chords (status, how often and how long ago, difficulty). */
+function WeakChordsRow() {
+  const doc = useStore((s) => s.doc);
+  const library = useStore((s) => s.library);
+  const navigate = useNavigate();
+  const weak = useMemo(() => {
+    const map = selectChordMap({ doc, library });
+    return weakChords(doc, map).map((w) => map.get(w.chordId)!.title);
+  }, [doc, library]);
+  if (doc.myChords.length < 2) return null;
+  return (
+    <li className={styles.row}>
+      <IconButton
+        aria-label="Start Weak chords"
+        icon={<Play size={18} strokeWidth={1.75} />}
+        onClick={() => navigate(sessionUrl('weak-chords'))}
+      />
+      <div className={styles.rowText}>
+        <span className={styles.rowTitle}>Weak chords</span>
+        <span className={styles.rowMeta} data-testid="weak-chords">
+          {weak.join(' · ')} · settings of All chords random
+        </span>
+      </div>
+    </li>
   );
 }

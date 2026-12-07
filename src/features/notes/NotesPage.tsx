@@ -3,6 +3,7 @@ import { useActions, useStore } from '@/store';
 import { Button, ConfirmDialog, PageHeader, Toggle, useToast } from '@/ui';
 import { Fretboard } from './Fretboard';
 import styles from './Notes.module.css';
+import { NoteStatsSection } from './NoteStatsSection';
 import { QuickSelectDialog } from './QuickSelectDialog';
 
 export function NotesPage() {
@@ -35,6 +36,7 @@ export function NotesPage() {
           onPositionClick={actions.toggleKnownNote}
         />
       </div>
+      <NoteStatsSection />
       <QuickSelectDialog
         open={quick}
         onClose={() => setQuick(false)}

@@ -83,5 +83,19 @@ export function mergeDocuments(local: AppDocument, incoming: AppDocument): AppDo
     songs: mergeById(local.songs, incoming.songs, stamp),
     practiceLog: mergeById(local.practiceLog, incoming.practiceLog, stamp),
     oneMinuteResults: mergeById(local.oneMinuteResults, incoming.oneMinuteResults, stamp),
+    noteStats: mergeNoteStats(local.noteStats, incoming.noteStats),
   };
+}
+
+/** Per note, the side that was updated last wins (counts can't be added without double counting). */
+function mergeNoteStats(
+  local: AppDocument['noteStats'],
+  incoming: AppDocument['noteStats'],
+): AppDocument['noteStats'] {
+  const out = { ...local };
+  for (const [key, stat] of Object.entries(incoming)) {
+    const mine = out[key];
+    if (!mine || stat.lastAt > mine.lastAt) out[key] = stat;
+  }
+  return out;
 }

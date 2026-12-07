@@ -25,6 +25,8 @@ export function defaultPracticeSettings(): PracticeSettings {
     tempoTrainer: { enabled: false, step: 5, every: 4, unit: 'bars', targetBpm: 100 },
     changeWarning: false,
     chordSoundOnChange: false,
+    noteSoundOnReveal: false,
+    selfCheck: false,
   };
 }
 
@@ -66,6 +68,7 @@ export function createEmptyDocument(): AppDocument {
     songs: [],
     practiceLog: [],
     oneMinuteResults: [],
+    noteStats: {},
     settings: defaultSettings(),
   };
 }

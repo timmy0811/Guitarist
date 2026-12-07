@@ -26,7 +26,8 @@ import {
 import { useNavigate, useSearchParams } from 'react-router';
 import { useWakeLock } from '@/app/wakeLock';
 import { BeatIndicator } from '@/audio/BeatIndicator';
-import { playChord } from '@/audio/guitarSynth';
+import { playChord, playNote } from '@/audio/guitarSynth';
+import { midiAt } from '@/theory/fretboard';
 import { metronome } from '@/audio/metronome';
 import { isMicrophoneSupported, micErrorText, usePitchListener } from '@/audio/microphone';
 import { HEARD_FRAMES, isHeardCorrect } from '@/practice/listen';
@@ -116,6 +117,9 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   /** Note sessions: listen with the microphone for the asked note (FR-NT-11). */
   const [listen, setListen] = useState(false);
   const [heardOkKey, setHeardOkKey] = useState<string | null>(null);
+  /** FR-NT-10: the item showing that was already counted as got/missed. */
+  const [checkedKey, setCheckedKey] = useState<string | null>(null);
+  const selfCheckRef = useRef<((got: boolean) => void) | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const fullscreen = useFullscreen();
   const [summaryRating, setSummaryRating] = useState<'none' | '1' | '2' | '3'>('none');
@@ -285,6 +289,13 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         case 'R':
           dispatch({ type: 'REVEAL' });
           break;
+        case 'y':
+        case 'Y':
+        case 'n':
+        case 'N':
+          if (selfCheckRef.current) selfCheckRef.current(e.key.toLowerCase() === 'y');
+          else handled = false;
+          break;
         case 'Escape':
           stop();
           break;
@@ -316,7 +327,12 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
     if (!heardCorrect || heardOkKey === itemShowKey) return;
     setHeardOkKey(itemShowKey);
     dispatch({ type: 'REVEAL' });
-  }, [heardCorrect, heardOkKey, itemShowKey]);
+    // A note recognised by the microphone counts as "got it" (FR-NT-10).
+    if (cur.kind === 'note' && checkedKey !== itemShowKey) {
+      setCheckedKey(itemShowKey);
+      actions.recordNoteCheck(cur.pitchClass, true);
+    }
+  }, [heardCorrect, heardOkKey, itemShowKey, cur, checkedKey, actions]);
   const listenFeedback =
     isNotes && listen ? (
       <p
@@ -341,6 +357,45 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
     state.config.advance === 'auto' &&
     state.beatsOnItem * 2 >= requiredBeats(state);
   const showCurrent = !hideDiagrams || state.revealed || autoRevealed;
+  const answerShown = isNotes && showCurrent && state.status !== 'idle';
+
+  // FR-NT-09: play the note when the answer is shown.
+  const soundedKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!settings.noteSoundOnReveal || !answerShown || cur.kind !== 'note') return;
+    if (soundedKey.current === itemShowKey) return;
+    soundedKey.current = itemShowKey;
+    void playNote(noteMidi(cur));
+  }, [settings.noteSoundOnReveal, answerShown, itemShowKey, cur]);
+
+  // FR-NT-10: "Got it" / "Missed" once the answer is visible.
+  const canSelfCheck =
+    settings.selfCheck && answerShown && cur.kind === 'note' && checkedKey !== itemShowKey;
+  const selfCheck = (got: boolean) => {
+    if (!canSelfCheck || cur.kind !== 'note') return;
+    setCheckedKey(itemShowKey);
+    actions.recordNoteCheck(cur.pitchClass, got);
+    if (state.config.advance === 'manual') dispatch({ type: 'NEXT' });
+  };
+  selfCheckRef.current = canSelfCheck ? selfCheck : null;
+  const noteFooter =
+    isNotes && (listenFeedback || (settings.selfCheck && answerShown)) ? (
+      <>
+        {listenFeedback}
+        {settings.selfCheck && answerShown ? (
+          checkedKey === itemShowKey ? (
+            <p className={styles.heard} data-testid="self-check-done">
+              Counted
+            </p>
+          ) : (
+            <div className={styles.selfCheck} role="group" aria-label="Did you get it?">
+              <Button onClick={() => selfCheck(true)}>Got it (Y)</Button>
+              <Button onClick={() => selfCheck(false)}>Missed (N)</Button>
+            </div>
+          )
+        ) : null}
+      </>
+    ) : null;
   const showNext = settings.showNext && nxt !== undefined && items.length > 1;
   const hideNextDiagram = settings.hideNextDiagram || hideDiagrams || isNotes;
   const nextFirst = showNext && !isNotes;
@@ -501,7 +556,7 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
               showAnswer={showCurrent}
               canReveal={!showCurrent && settings.revealOnTap}
               onReveal={reveal}
-              footer={listenFeedback}
+              footer={noteFooter}
             />
           }
           {showNext && nxt ? (
@@ -656,6 +711,14 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
             <kbd>R</kbd>
           </dt>
           <dd>Reveal the current diagram or answer</dd>
+          {isNotes && settings.selfCheck ? (
+            <>
+              <dt>
+                <kbd>Y</kbd> <kbd>N</kbd>
+              </dt>
+              <dd>Got it / missed (after the answer is shown)</dd>
+            </>
+          ) : null}
           <dt>
             <kbd>Esc</kbd>
           </dt>
@@ -866,11 +929,21 @@ function CurrentItem({
   );
 }
 
+/** The pitch to play for a note item: the asked position, else the lowest answer position. */
+function noteMidi(item: Extract<PracticeItem, { kind: 'note' }>): number {
+  const p =
+    item.position ??
+    [...item.answerPositions].sort(
+      (a, b) => midiAt(a.string, a.fret) - midiAt(b.string, b.fret),
+    )[0];
+  return p ? midiAt(p.string, p.fret) : 48 + item.pitchClass;
+}
+
 /** Keeps a tempo change from the session for the next time this source is practiced. */
 function persistBpm(source: string, bpm: number) {
   const { doc, actions } = useStore.getState();
   const patch = (s: PracticeSettings) => ({ ...s, bpm });
-  if (source === 'all-chords')
+  if (source === 'all-chords' || source === 'weak-chords')
     actions.updateSettings({ allChordsPractice: { ...doc.settings.allChordsPractice, bpm } });
   else if (source === 'all-notes')
     actions.updateSettings({ allNotesPractice: { ...doc.settings.allNotesPractice, bpm } });

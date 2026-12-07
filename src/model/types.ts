@@ -120,6 +120,17 @@ export interface PracticeSettings {
   changeWarning: boolean;
   /** FR-PS-15: strum the new chord when it changes (chord sessions). */
   chordSoundOnChange: boolean;
+  /** FR-NT-09: notes only – play the note when the answer is shown. */
+  noteSoundOnReveal: boolean;
+  /** FR-NT-10: notes only – "Got it" / "Missed" after the answer is shown. */
+  selfCheck: boolean;
+}
+
+/** FR-NT-10: self-check results for one note (pitch class). */
+export interface NoteStat {
+  got: number;
+  missed: number;
+  lastAt: string;
 }
 
 export interface TempoTrainer {
@@ -238,5 +249,7 @@ export interface AppDocument {
   songs: Song[];
   practiceLog: PracticeLogEntry[];
   oneMinuteResults: OneMinuteResult[];
+  /** FR-NT-10, keyed by pitch class ("0" = C … "11" = B). */
+  noteStats: Record<string, NoteStat>;
   settings: AppSettings;
 }

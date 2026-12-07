@@ -164,6 +164,8 @@ export const PracticeSettingsSchema: z.ZodType<PracticeSettings> = z.object({
   }),
   changeWarning: z.boolean(),
   chordSoundOnChange: z.boolean(),
+  noteSoundOnReveal: z.boolean(),
+  selfCheck: z.boolean(),
 });
 
 const setBase = {
@@ -264,6 +266,10 @@ export const AppDocumentSchema: z.ZodType<AppDocument> = z.object({
       date: z.string(),
       count: z.number().int().min(0),
     }),
+  ),
+  noteStats: z.record(
+    z.string(),
+    z.object({ got: z.number().int().min(0), missed: z.number().int().min(0), lastAt: z.string() }),
   ),
   settings: AppSettingsSchema,
 });

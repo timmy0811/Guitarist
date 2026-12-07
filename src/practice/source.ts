@@ -6,6 +6,7 @@ import {
   itemsFromNoteSet,
   type PracticeItem,
 } from './items';
+import { weakChords } from './weak';
 
 export interface ResolvedSource {
   /** 'all-chords', 'all-notes' or the set id (used in the practice log). */
@@ -18,7 +19,7 @@ export interface ResolvedSource {
   durationBars: Array<number | undefined>;
 }
 
-/** Resolves `?source=` (all-chords | all-notes | set:<id>) to practice items and settings. */
+/** Resolves `?source=` (all-chords | weak-chords | all-notes | set:<id>) to practice items and settings. */
 export function resolveSource(
   source: string,
   doc: AppDocument,
@@ -33,6 +34,23 @@ export function resolveSource(
       items: itemsFromMyChords(doc, chordMap, statusFilter),
       settings,
       orderMode: 'random',
+      durationBars: [],
+    };
+  }
+  if (source === 'weak-chords') {
+    // FR-PR-08: the weakest chords, with the settings of "All chords random".
+    const { statusFilter: _statusFilter, ...settings } = doc.settings.allChordsPractice;
+    const all = itemsFromMyChords(doc, chordMap);
+    const items = weakChords(doc, chordMap).flatMap((w) =>
+      all.filter((i) => i.chord.id === w.chordId),
+    );
+    return {
+      logId: 'weak-chords',
+      title: 'Weak chords',
+      kind: 'chords',
+      items,
+      settings,
+      orderMode: 'shuffle',
       durationBars: [],
     };
   }

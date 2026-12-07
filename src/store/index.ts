@@ -85,6 +85,9 @@ export interface StoreActions {
 
   addPracticeLog: (entry: Omit<PracticeLogEntry, 'id'>) => string;
   addOneMinuteResult: (entry: Omit<OneMinuteResult, 'id'>) => string;
+  /** FR-NT-10: counts a self-check (or a note recognised by the microphone). */
+  recordNoteCheck: (pitchClass: number, got: boolean) => void;
+  resetNoteStats: () => void;
 }
 
 type Recipe = (doc: AppDocument) => AppDocument;
@@ -357,6 +360,23 @@ export const useStore = create<StoreState>((set, get) => {
       commit((d) => ({ ...d, oneMinuteResults: [...d.oneMinuteResults, { ...entry, id }] }));
       return id;
     },
+    recordNoteCheck: (pitchClass, got) =>
+      commit((d) => {
+        const key = String(pitchClass);
+        const prev = d.noteStats[key] ?? { got: 0, missed: 0, lastAt: '' };
+        return {
+          ...d,
+          noteStats: {
+            ...d.noteStats,
+            [key]: {
+              got: prev.got + (got ? 1 : 0),
+              missed: prev.missed + (got ? 0 : 1),
+              lastAt: nowIso(),
+            },
+          },
+        };
+      }),
+    resetNoteStats: () => commit((d) => ({ ...d, noteStats: {} })),
   };
 
   return {
