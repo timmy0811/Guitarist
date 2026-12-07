@@ -5,6 +5,7 @@ import { SearchDialog } from '@/features/search/SearchDialog';
 import { cx } from '@/ui';
 import styles from './AppShell.module.css';
 import { NAV_ITEMS } from './navItems';
+import { ThemeToggle } from './ThemeToggle';
 
 export function AppShell({ navFooter, banner }: { navFooter?: ReactNode; banner?: ReactNode }) {
   const location = useLocation();
@@ -29,10 +30,13 @@ export function AppShell({ navFooter, banner }: { navFooter?: ReactNode; banner?
   return (
     <div className={styles.shell}>
       <nav className={styles.nav} aria-label="Main">
-        <Link to="/" className={styles.brand}>
-          <BrandMark />
-          Guitarist
-        </Link>
+        <div className={styles.brandRow}>
+          <Link to="/" className={styles.brand}>
+            <BrandMark />
+            Guitarist
+          </Link>
+          <ThemeToggle />
+        </div>
         <button
           type="button"
           className={cx(styles.link, styles.search)}
@@ -63,6 +67,15 @@ export function AppShell({ navFooter, banner }: { navFooter?: ReactNode; banner?
         {navFooter ? <div className={styles.footer}>{navFooter}</div> : null}
       </nav>
       <div className={styles.main}>
+        {fullWidth ? null : (
+          <header className={styles.topBar}>
+            <Link to="/" className={styles.brand}>
+              <BrandMark />
+              Guitarist
+            </Link>
+            <ThemeToggle />
+          </header>
+        )}
         {banner}
         <main className={cx(styles.content, fullWidth && styles.fullWidth)}>
           <Outlet />

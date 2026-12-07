@@ -1,6 +1,6 @@
 import { PracticeSettingsPanel } from '@/features/practice/PracticeSettingsPanel';
 import { useActions, useStore } from '@/store';
-import { NumberStepper, PageHeader, SegmentedControl, Toggle } from '@/ui';
+import { NumberStepper, PageHeader, Toggle } from '@/ui';
 import { BackupSection } from './BackupSection';
 import { DataFileSection } from './DataFileSection';
 import { DiagramSettingsSection } from './DiagramSettingsSection';
@@ -13,20 +13,6 @@ export function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <div className={styles.sections}>
-        <section className={styles.section} aria-labelledby="settings-appearance">
-          <h2 id="settings-appearance">Appearance</h2>
-          <SegmentedControl
-            label="Theme"
-            value={settings.theme}
-            onChange={(theme) => actions.updateSettings({ theme })}
-            options={[
-              { value: 'system', label: 'System' },
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
-            ]}
-          />
-        </section>
-
         <section className={styles.section} aria-labelledby="settings-diagrams">
           <h2 id="settings-diagrams">Chord diagrams</h2>
           <DiagramSettingsSection />
