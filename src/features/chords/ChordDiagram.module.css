@@ -103,3 +103,11 @@
 .playButton:hover .svg {
   color: var(--accent);
 }
+
+.cursor {
+  fill: var(--accent);
+  fill-opacity: 0.12;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  pointer-events: none;
+}

@@ -218,6 +218,8 @@ export interface AppSettings {
   highlightRoot: boolean;
   /** Play the chord when a diagram is clicked (FR-DIA-08, D7). */
   chordSound: boolean;
+  /** Frets shown in chord diagrams, 4–6 (FR-ED-09). More are shown if a chord needs them. */
+  visibleFrets: number;
   defaultPractice: PracticeSettings;
   allChordsPractice: PracticeSettings & { statusFilter: LearningStatus[] };
   allNotesPractice: PracticeSettings & { noteType: NotePracticeType };

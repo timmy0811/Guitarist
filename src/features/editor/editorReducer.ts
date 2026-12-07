@@ -12,6 +12,7 @@ import type {
 import { parseChordTitle } from '@/theory/parseTitle';
 import { STANDARD_TUNING } from '@/theory/tuning';
 
+/** Default number of frets in the editor window; the setting (FR-ED-09) can make it 4 or 6. */
 export const VISIBLE_FRETS = 5;
 export const MAX_FRET = 24;
 export const MAX_BASE_FRET = 15;
@@ -29,6 +30,8 @@ export interface EditorState {
   voicings: Voicing[];
   defaultVoicingId: string;
   meta: ChordMeta;
+  /** Frets in the editor window (FR-ED-09). */
+  visibleFrets: number;
 }
 
 /** Optional chord fields (FR-ED-14). Tags are edited as comma-separated text. */
@@ -72,9 +75,14 @@ export function emptyVoicing(): Voicing {
   };
 }
 
-export function createEditorState(chord?: Chord, voicingId?: string): EditorState {
+export function createEditorState(
+  chord?: Chord,
+  voicingId?: string,
+  visibleFrets = VISIBLE_FRETS,
+): EditorState {
   if (!chord) {
     return {
+      visibleFrets,
       title: '',
       root: 0,
       type: 'maj',
@@ -89,6 +97,7 @@ export function createEditorState(chord?: Chord, voicingId?: string): EditorStat
   const voicings = structuredClone(chord.voicings);
   const v = voicings.find((x) => x.id === (voicingId ?? chord.defaultVoicingId)) ?? voicings[0]!;
   return {
+    visibleFrets,
     title: chord.title,
     root: chord.root,
     type: chord.type,
@@ -129,8 +138,8 @@ function setString(v: Voicing, string: StringIndex, next: StringState): Voicing 
  * Shifts the visible window so that `fret` is inside it. If all fretted notes fit into the
  * window they all stay visible (nut shown when possible); otherwise the new note wins.
  */
-function ensureVisible(v: Voicing, fret: number): Voicing {
-  if (fret <= 0 || (fret >= v.baseFret && fret < v.baseFret + VISIBLE_FRETS)) return v;
+function ensureVisible(v: Voicing, fret: number, visible: number): Voicing {
+  if (fret <= 0 || (fret >= v.baseFret && fret < v.baseFret + visible)) return v;
   const all = [
     ...v.strings.flatMap((s) => (s.kind === 'fretted' ? [s.fret] : [])),
     ...v.barres.map((b) => b.fret),
@@ -139,9 +148,8 @@ function ensureVisible(v: Voicing, fret: number): Voicing {
   const lo = Math.min(...all);
   const hi = Math.max(...all);
   let base: number;
-  if (hi - lo < VISIBLE_FRETS)
-    base = hi <= VISIBLE_FRETS ? 1 : fret < v.baseFret ? lo : hi - VISIBLE_FRETS + 1;
-  else base = fret < v.baseFret ? fret : fret - VISIBLE_FRETS + 1;
+  if (hi - lo < visible) base = hi <= visible ? 1 : fret < v.baseFret ? lo : hi - visible + 1;
+  else base = fret < v.baseFret ? fret : fret - visible + 1;
   return { ...v, baseFret: clampInt(base, 1, MAX_BASE_FRET) };
 }
 
@@ -200,7 +208,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       }
       const finger = s.kind === 'fretted' ? s.finger : null;
       const next = setString(v, action.string, { kind: 'fretted', fret: action.fret, finger });
-      return updateVoicing(state, ensureVisible(next, action.fret));
+      return updateVoicing(state, ensureVisible(next, action.fret, state.visibleFrets));
     }
     case 'setStringState': {
       const s = v.strings[action.string];
@@ -219,7 +227,11 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const finger = s.kind === 'fretted' ? s.finger : null;
       return updateVoicing(
         state,
-        ensureVisible(setString(v, action.string, { kind: 'fretted', fret, finger }), fret),
+        ensureVisible(
+          setString(v, action.string, { kind: 'fretted', fret, finger }),
+          fret,
+          state.visibleFrets,
+        ),
       );
     }
     case 'setFinger': {
@@ -244,7 +256,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const barres = v.barres.map((b, i) => (i === action.index ? barre : b));
       return updateVoicing(
         state,
-        ensureVisible(applyBarreCoverage({ ...v, barres }, barre), barre.fret),
+        ensureVisible(applyBarreCoverage({ ...v, barres }, barre), barre.fret, state.visibleFrets),
       );
     }
     case 'removeBarre':

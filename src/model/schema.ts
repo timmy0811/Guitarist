@@ -217,6 +217,7 @@ export const AppSettingsSchema: z.ZodType<AppSettings> = z.object({
   showFingerNumbers: z.boolean(),
   showNoteNames: z.boolean(),
   highlightRoot: z.boolean(),
+  visibleFrets: z.number().int().min(4).max(6),
   chordSound: z.boolean(),
   defaultPractice: PracticeSettingsSchema,
   allChordsPractice: z.intersection(

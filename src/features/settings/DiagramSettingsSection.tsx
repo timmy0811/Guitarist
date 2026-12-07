@@ -7,7 +7,7 @@ import styles from './Settings.module.css';
 
 const PREVIEW_ID = 'lib:C-maj';
 
-/** Handedness, orientation, finger numbers, note names and root highlight (FR-SET-04/05, FR-DIA-05/06). */
+/** Handedness, orientation, frets shown, finger numbers, note names and root highlight (FR-SET-04/05, FR-ED-09, FR-DIA-05/06). */
 export function DiagramSettingsSection() {
   const settings = useStore((s) => s.doc.settings);
   const preview = useStore((s) => selectChordById(s, PREVIEW_ID));
@@ -31,6 +31,16 @@ export function DiagramSettingsSection() {
           options={[
             { value: 'vertical', label: 'Vertical' },
             { value: 'horizontal', label: 'Horizontal' },
+          ]}
+        />
+        <SegmentedControl
+          label="Frets shown"
+          value={String(settings.visibleFrets) as '4' | '5' | '6'}
+          onChange={(v) => actions.updateSettings({ visibleFrets: Number(v) })}
+          options={[
+            { value: '4', label: '4' },
+            { value: '5', label: '5' },
+            { value: '6', label: '6' },
           ]}
         />
         <Toggle

@@ -3,11 +3,13 @@ import { playChord } from '@/audio/guitarSynth';
 import { useMemo, useReducer, useState, type KeyboardEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ChordDiagram } from '@/features/chords/ChordDiagram';
+import { fretsNeeded } from '@/features/chords/diagramLayout';
 import type { Chord, ChordTypeId, Finger, PitchClass, StringIndex } from '@/model/types';
 import { useActions, useStore } from '@/store';
 import { selectChordById } from '@/store/selectors';
 import { CHORD_TYPES } from '@/theory/chordTypes';
 import { chordLongName } from '@/theory/chordName';
+import { detectChords, voicingNoteNames } from '@/theory/detect';
 import { formatPitchClass, ROW_ORDER_FROM_E } from '@/theory/notes';
 import { STANDARD_TUNING, stringNumber } from '@/theory/tuning';
 import {
@@ -23,6 +25,7 @@ import {
   useToast,
 } from '@/ui';
 import { voicingHints } from './hints';
+import { clampCursor, cursorAction, moveCursor, type DiagramCursor } from './diagramKeys';
 import {
   createEditorState,
   editorReducer,
@@ -81,7 +84,10 @@ export function EditorPage() {
 }
 
 function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
-  const [state, dispatch] = useReducer(editorReducer, source, (c) => createEditorState(c));
+  const visibleFrets = useStore((s) => s.doc.settings.visibleFrets);
+  const [state, dispatch] = useReducer(editorReducer, source, (c) =>
+    createEditorState(c, undefined, visibleFrets),
+  );
   const [titleError, setTitleError] = useState<string | undefined>();
   const actions = useActions();
   const navigate = useNavigate();
@@ -127,18 +133,13 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
       <div className={styles.layout}>
         <div className={styles.diagramPane}>
           <VoicingTabs state={state} dispatch={dispatch} />
-          <ChordDiagram
-            voicing={v}
-            root={state.root}
-            label={previewLabel}
-            size="xl"
-            fluid
-            onFretClick={(string, fret) => dispatch({ type: 'clickFret', string, fret })}
-            onStringHeaderClick={(string) => dispatch({ type: 'toggleStringHeader', string })}
-          />
-          <p className={styles.hint}>
-            Click a fret to place or remove a dot. Click above a string for o / x.
+          <KeyboardDiagram state={state} dispatch={dispatch} label={previewLabel} />
+          <p className={styles.hint} id="diagram-help">
+            Click a fret to place or remove a dot. Click above a string for o / x. With the diagram
+            focused: arrows move, Enter places or removes a dot, 1–4 / T set the finger, X / O mute
+            or open the string.
           </p>
+          <ChordNameDetection state={state} dispatch={dispatch} />
           <Button
             icon={<Play size={16} strokeWidth={1.75} />}
             onClick={() => void playChord(v, STANDARD_TUNING)}
@@ -218,6 +219,139 @@ function Editor({ source, editing }: { source?: Chord; editing?: Chord }) {
 }
 
 type Dispatch = React.Dispatch<Parameters<typeof editorReducer>[1]>;
+
+/** The editor diagram, also usable with the keyboard only (FR-ED-16). */
+function KeyboardDiagram({
+  state,
+  dispatch,
+  label,
+}: {
+  state: EditorState;
+  dispatch: Dispatch;
+  label: string;
+}) {
+  const settings = useStore((s) => s.doc.settings);
+  const [cursor, setCursor] = useState<DiagramCursor>({ string: 0, fret: 0 });
+  const [focused, setFocused] = useState(false);
+  const v = state.voicing;
+  const frame = {
+    orientation: settings.diagramOrientation,
+    mirror: settings.leftHanded,
+    baseFret: v.baseFret,
+    frets: Math.max(state.visibleFrets, fretsNeeded(v)),
+  };
+  // The window may have moved (base fret changed): keep the cursor inside it.
+  const shown = clampCursor(cursor, frame);
+  const st = v.strings[shown.string]!;
+  const here =
+    shown.fret === 0
+      ? st.kind === 'muted'
+        ? 'muted'
+        : st.kind === 'open'
+          ? 'open'
+          : 'fretted'
+      : st.kind === 'fretted' && st.fret === shown.fret
+        ? `dot${st.finger ? `, finger ${st.finger}` : ''}`
+        : 'empty';
+  const where = `String ${stringNumber(shown.string)}, ${shown.fret === 0 ? 'above the nut' : `fret ${shown.fret}`}: ${here}`;
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    const moved = moveCursor(shown, e.key, frame);
+    if (moved) {
+      e.preventDefault();
+      setCursor(moved);
+      return;
+    }
+    const action = cursorAction(shown, e.key);
+    if (action) {
+      e.preventDefault();
+      dispatch(action);
+    }
+  };
+
+  return (
+    <div
+      className={styles.diagramFocus}
+      tabIndex={0}
+      role="application"
+      aria-roledescription="chord diagram editor"
+      aria-label={`Diagram for ${label || 'the chord'}`}
+      aria-describedby="diagram-help"
+      onKeyDown={onKeyDown}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      data-testid="diagram-editor"
+    >
+      <ChordDiagram
+        voicing={v}
+        root={state.root}
+        label={label}
+        size="xl"
+        fluid
+        frets={frame.frets}
+        cursor={focused ? shown : undefined}
+        onFretClick={(string, fret) => {
+          setCursor({ string, fret });
+          dispatch({ type: 'clickFret', string, fret });
+        }}
+        onStringHeaderClick={(string) => {
+          setCursor({ string, fret: 0 });
+          dispatch({ type: 'toggleStringHeader', string });
+        }}
+      />
+      <span className="visually-hidden" aria-live="polite">
+        {focused ? where : ''}
+      </span>
+    </div>
+  );
+}
+
+/** FR-ED-13: the notes the shape plays and the chord names that fit. */
+function ChordNameDetection({ state, dispatch }: { state: EditorState; dispatch: Dispatch }) {
+  const notes = useMemo(() => voicingNoteNames(state.voicing, STANDARD_TUNING), [state.voicing]);
+  const guesses = useMemo(() => detectChords(state.voicing, STANDARD_TUNING), [state.voicing]);
+  if (!notes.length) return null;
+  const best = guesses[0];
+  const matchesTitle = best && state.title.trim() === best.name;
+  return (
+    <div className={styles.detect} data-testid="chord-detection">
+      <span>
+        Notes: <strong>{notes.join(' – ')}</strong>
+      </span>
+      {best ? (
+        <span className={styles.detectGuess}>
+          Looks like <strong>{best.name}</strong>
+          {guesses.length > 1 ? (
+            <span className={styles.detectOther}>
+              {' '}
+              (or{' '}
+              {guesses
+                .slice(1)
+                .map((g) => g.name)
+                .join(', ')}
+              )
+            </span>
+          ) : null}
+          {matchesTitle ? null : (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                dispatch({ type: 'setTitle', title: best.name });
+                dispatch({ type: 'setRoot', root: best.root });
+                dispatch({ type: 'setType', chordType: best.type });
+              }}
+            >
+              Use {best.name}
+            </Button>
+          )}
+        </span>
+      ) : (
+        <span className={styles.detectOther}>No matching chord name.</span>
+      )}
+    </div>
+  );
+}
 
 /** Voicing tab strip (FR-ED-15): select, add, remove, mark as default. */
 function VoicingTabs({ state, dispatch }: { state: EditorState; dispatch: Dispatch }) {

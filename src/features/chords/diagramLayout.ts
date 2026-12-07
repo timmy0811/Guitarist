@@ -13,6 +13,8 @@ export interface DiagramOptions {
   stringLabels?: Array<string | null>;
   /** Strings whose dot/marker should be drawn as root (FR-DIA-06). */
   rootStrings?: StringIndex[];
+  /** Keyboard cursor in the editor (FR-ED-16); fret 0 = the o/x row. */
+  cursor?: { string: StringIndex; fret: number };
 }
 
 export type Shape =
@@ -63,6 +65,7 @@ export type Shape =
       anchor: 'start' | 'middle' | 'end';
     }
   | { type: 'ring'; cx: number; cy: number; r: number }
+  | { type: 'cursor'; x: number; y: number; width: number; height: number }
   | {
       type: 'hit';
       kind: 'fret';
@@ -100,6 +103,17 @@ const STRING_LABEL_AREA = 9;
 const EDGE = 5;
 
 const STRINGS: StringIndex[] = [0, 1, 2, 3, 4, 5];
+
+/** Frets from the base fret to the highest fretted note or barre (at least 1). */
+export function fretsNeeded(voicing: Voicing): number {
+  const base = Math.max(1, voicing.baseFret);
+  const top = Math.max(
+    base,
+    ...voicing.strings.flatMap((s) => (s.kind === 'fretted' ? [s.fret] : [])),
+    ...voicing.barres.map((b) => b.fret),
+  );
+  return top - base + 1;
+}
 
 function fingerLabel(f: unknown): string | null {
   return f === null || f === undefined ? null : String(f);
@@ -334,6 +348,36 @@ export function diagramLayout(voicing: Voicing, opts: DiagramOptions = {}): Diag
               height: GAP,
             },
       );
+    }
+  }
+
+  // Keyboard cursor: the cell of a string at a fret, or the o/x area above the nut.
+  if (opts.cursor) {
+    const { string: cs, fret: cf } = opts.cursor;
+    if (cf === 0) {
+      const [hx, hy] = pt(cs, 0);
+      shapes.push(
+        vertical
+          ? {
+              type: 'cursor',
+              x: hx - GAP / 2,
+              y: hy - MARKER_AREA,
+              width: GAP,
+              height: MARKER_AREA,
+            }
+          : {
+              type: 'cursor',
+              x: mirror ? hx : hx - MARKER_AREA,
+              y: hy - GAP / 2,
+              width: MARKER_AREA,
+              height: GAP,
+            },
+      );
+    } else if (inWindow(cf)) {
+      const [cx, cy] = pt(cs, fretCenter(cf));
+      const w = vertical ? GAP : FRET_GAP;
+      const h = vertical ? FRET_GAP : GAP;
+      shapes.push({ type: 'cursor', x: cx - w / 2, y: cy - h / 2, width: w, height: h });
     }
   }
 

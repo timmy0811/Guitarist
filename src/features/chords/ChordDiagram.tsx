@@ -6,7 +6,7 @@ import { rootStringIndices, stringNoteNames, voicingToText } from '@/theory/voic
 import { useStore } from '@/store';
 import { cx } from '@/ui';
 import styles from './ChordDiagram.module.css';
-import { diagramLayout, type Shape } from './diagramLayout';
+import { diagramLayout, fretsNeeded, type Shape } from './diagramLayout';
 
 export type DiagramSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -29,6 +29,8 @@ export interface ChordDiagramProps {
   highlight?: NotePosition[];
   stringLabels?: Array<string | null>;
   rootStrings?: StringIndex[];
+  /** Keyboard cursor (editor, FR-ED-16). */
+  cursor?: { string: StringIndex; fret: number };
   className?: string;
   /** Fill the container width instead of a fixed size. */
   fluid?: boolean;
@@ -130,6 +132,18 @@ function renderShape(s: Shape, i: number, props: ChordDiagramProps) {
       );
     case 'ring':
       return <circle key={i} className={styles.ring} cx={s.cx} cy={s.cy} r={s.r} />;
+    case 'cursor':
+      return (
+        <rect
+          key={i}
+          className={styles.cursor}
+          x={s.x}
+          y={s.y}
+          width={s.width}
+          height={s.height}
+          rx={1.5}
+        />
+      );
     case 'hit':
       return (
         <rect
@@ -178,6 +192,7 @@ export const ChordDiagramView = memo(function ChordDiagramView(props: ChordDiagr
         highlight: props.highlight,
         stringLabels: props.stringLabels,
         rootStrings: props.rootStrings,
+        cursor: props.cursor,
       }),
     [
       voicing,
@@ -190,6 +205,7 @@ export const ChordDiagramView = memo(function ChordDiagramView(props: ChordDiagr
       props.highlight,
       props.stringLabels,
       props.rootStrings,
+      props.cursor,
     ],
   );
   const basePx = typeof size === 'number' ? size : SIZE_PX[size];
@@ -243,8 +259,11 @@ export function ChordDiagram({
         : undefined,
     [settings.highlightRoot, root, props.voicing, tuning],
   );
+  // FR-ED-09: the setting is a minimum; a chord that spans more frets still shows all its notes.
+  const frets = props.frets ?? Math.max(settings.visibleFrets, fretsNeeded(props.voicing));
   const view = (
     <ChordDiagramView
+      frets={frets}
       showFingers={settings.showFingerNumbers}
       mirror={settings.leftHanded}
       orientation={settings.diagramOrientation}

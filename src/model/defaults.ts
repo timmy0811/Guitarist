@@ -36,6 +36,7 @@ export function defaultSettings(): AppSettings {
     showFingerNumbers: true,
     showNoteNames: false,
     highlightRoot: true,
+    visibleFrets: 5,
     chordSound: true,
     defaultPractice: defaultPracticeSettings(),
     allChordsPractice: { ...defaultPracticeSettings(), statusFilter: [] },

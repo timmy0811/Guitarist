@@ -108,3 +108,45 @@ test('two voicings, hints, details, and pinning a voicing in My Chords', async (
     page.getByRole('table').getByRole('link', { name: /^Gx : 3 2 0 0 0 3/ }),
   ).toBeVisible();
 });
+
+test('keyboard-only editing and chord name detection', async ({ page }) => {
+  await page.goto('/#/editor/new');
+  const diagram = page.getByTestId('diagram-editor');
+  await diagram.focus();
+  // Build x32010 (C) with the keyboard: cursor starts on string 6 above the nut.
+  await page.keyboard.press('x'); // string 6 muted
+  await page.keyboard.press('ArrowRight'); // string 5
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter'); // fret 3
+  await page.keyboard.press('3');
+  await page.keyboard.press('ArrowRight'); // string 4
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter'); // fret 2
+  await page.keyboard.press('2');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight'); // string 2
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter'); // fret 1
+  await page.keyboard.press('1');
+
+  await expect(page.getByRole('img', { name: /: x 3 2 0 1 0$/ }).first()).toBeVisible();
+  const detection = page.getByTestId('chord-detection');
+  await expect(detection).toContainText('Notes: C – E – G');
+  await expect(detection).toContainText('Looks like C');
+  await detection.getByRole('button', { name: 'Use C' }).click();
+  await expect(page.getByLabel('Title')).toHaveValue('C');
+  await expect(page.getByLabel('Type')).toHaveValue('maj');
+  await expect(detection.getByRole('button', { name: 'Use C' })).toHaveCount(0);
+});
+
+test('frets shown setting changes the diagrams', async ({ page }) => {
+  await page.goto('/#/settings');
+  await page.getByRole('radio', { name: '4' }).click();
+  await page.goto('/#/editor/new');
+  await expect(page.getByTestId('fret-0-4')).toBeVisible();
+  await expect(page.getByTestId('fret-0-5')).toHaveCount(0);
+  await page.goto('/#/settings');
+  await page.getByRole('radio', { name: '6' }).click();
+  await page.goto('/#/editor/new');
+  await expect(page.getByTestId('fret-0-6')).toBeVisible();
+});
