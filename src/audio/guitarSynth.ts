@@ -3,7 +3,10 @@ import { soundingMidiNotes } from '@/theory/voicing';
 import { resumeAudio } from './audioContext';
 
 export const PLUCK_SECONDS = 1.6;
-const STRUM_GAP = 0.025;
+const STRUM_GAP = 0.03;
+/** Fade-in at the start of each note; together with the smoothing this softens the attack. */
+export const ATTACK_SECONDS = 0.012;
+const ATTACK_SMOOTHING_PASSES = 3;
 
 export function midiToFrequency(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
@@ -31,10 +34,26 @@ export function renderPluck(
     seed = (seed * 1103515245 + 12345) & 0x7fffffff;
     line[i] = (seed / 0x7fffffff) * 2 - 1;
   }
-  // Soften the attack a little (pick position) by smoothing the initial noise once.
-  for (let i = 1; i < len; i++) line[i] = 0.5 * (line[i]! + line[i - 1]!);
-  // Lower strings ring longer; keep decay in a natural range.
-  const decay = midi < 52 ? 0.998 : midi < 64 ? 0.996 : 0.994;
+  // Soften the attack (a fleshy pluck rather than a pick): smooth the initial noise a few times so
+  // the bright partials that make the attack sound harsh are mostly gone from the start.
+  for (let pass = 0; pass < ATTACK_SMOOTHING_PASSES; pass++) {
+    for (let i = 1; i < len; i++) line[i] = 0.5 * (line[i]! + line[i - 1]!);
+  }
+  let mean = 0;
+  for (let i = 0; i < len; i++) mean += line[i]!;
+  mean /= len;
+  let peak = 0;
+  for (let i = 0; i < len; i++) {
+    line[i]! -= mean; // no DC offset after smoothing
+    peak = Math.max(peak, Math.abs(line[i]!));
+  }
+  // Smoothing lowers the level; bring the peak back so chords stay as loud as before.
+  if (peak > 0) for (let i = 0; i < len; i++) line[i]! *= 0.9 / peak;
+  // Loss per period from a half-life in seconds, so every pitch fades at a natural rate (the
+  // smoothed attack has few high partials left, which used to carry most of the decay).
+  // Lower strings ring longer.
+  const halfLife = midi < 52 ? 0.55 : midi < 64 ? 0.45 : 0.35;
+  const decay = Math.min(0.999, 0.5 ** (1 / (midiToFrequency(midi) * halfLife)));
   let idx = 0;
   let prevIn = 0;
   let prevOut = 0;
@@ -49,6 +68,9 @@ export function renderPluck(
     out[i] = cur;
     idx = (idx + 1) % len;
   }
+  // Short fade-in so the onset is not a hard edge.
+  const rise = Math.min(n, Math.round(ATTACK_SECONDS * sampleRate));
+  for (let i = 0; i < rise; i++) out[i]! *= i / rise;
   // Short fade-out to avoid a click at the end.
   const fade = Math.min(n, Math.round(0.05 * sampleRate));
   for (let i = 0; i < fade; i++) out[n - 1 - i]! *= i / fade;

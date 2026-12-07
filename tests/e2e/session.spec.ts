@@ -43,9 +43,11 @@ const current = (page: Page) => page.getByTestId('current-name');
 
 test('auto mode advances every bar', async ({ page }) => {
   await createSet(page);
+  // Before the start only the first chord is shown (large, in the centre).
   await expect(current(page)).toHaveText('D');
-  await expect(page.getByTestId('next-name')).toHaveText('A');
+  await expect(page.getByTestId('next-name')).toHaveCount(0);
   await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByTestId('next-name')).toHaveText('A');
   await beat(page, 4);
   await expect(current(page)).toHaveText('D');
   await beat(page, 1);
@@ -74,7 +76,8 @@ test('hidden diagrams show names only, R reveals', async ({ page }) => {
   await expect(page.getByRole('img', { name: /^D major:/ })).toHaveCount(0);
   await page.keyboard.press('r');
   await expect(page.getByRole('img', { name: /^D major:/ })).toBeVisible();
-  await page.keyboard.press('ArrowRight');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByTestId('next-name')).toHaveText('A');
   await expect(page.getByRole('img', { name: /^A major:/ })).toHaveCount(0);
   await page.keyboard.press('h');
   await expect(page.getByRole('img', { name: /^A major:/ })).toBeVisible();
@@ -115,12 +118,19 @@ test('Esc ends the session and writes a log entry', async ({ page }) => {
 test('count-in bar and capo line', async ({ page }) => {
   await createSet(page, { countIn: true, capo: 2 });
   await expect(page.getByTestId('capo').first()).toHaveText('Capo 2 · sounds E');
+  // The first chord is visible under the count-in from the start, so the hands can prepare.
+  await expect(page.getByTestId('count-in')).toBeVisible();
+  await expect(current(page)).toHaveText('D');
   await page.getByRole('button', { name: 'Start' }).click();
   await beat(page, 1);
-  await expect(page.getByText('Count-in', { exact: true })).toBeVisible();
-  await beat(page, 2);
-  await expect(page.getByText('Count-in', { exact: true })).toBeVisible();
-  await beat(page, 1);
-  await expect(page.getByText('Count-in', { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('count-in')).toBeVisible();
   await expect(current(page)).toHaveText('D');
+  await expect(page.getByTestId('next-name')).toHaveCount(0);
+  // The count-in stays through beat 4 and ends on the downbeat of the next bar.
+  await beat(page, 3);
+  await expect(page.getByTestId('count-in')).toBeVisible();
+  await beat(page, 1);
+  await expect(page.getByTestId('count-in')).toHaveCount(0);
+  await expect(current(page)).toHaveText('D');
+  await expect(page.getByTestId('next-name')).toHaveText('A');
 });

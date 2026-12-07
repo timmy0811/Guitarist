@@ -40,3 +40,10 @@ The plan's `Barre { fromString, toString }` uses `toString`, which shadows `Obje
 - **Root highlight** draws root dots as squares (and the open-string marker as a square) in the accent colour, so it does not rely on colour alone. Default on.
 - **Guitar sound** is synthesised (Karplus-Strong, D7 option B); no samples.
 - Tag `v2.0.0` is held back together with `v1.0.0` until the manual checks listed in `docs/PROGRESS.md` are done.
+
+## V3.0 user feedback (2026-12-07)
+
+- **Count-in timing**: the reducer switched to "running" on the 4th count-in beat, so the count-in disappeared one beat early. Now all count-in beats are shown and the first chord starts on the downbeat of the next bar (chord timing is unchanged).
+- **Session start**: before the first chord is played (not started / counting in) nothing is "now", so the first chord is shown large in the centre with the count-in above it. "Now" + "Next" appear once the first chord starts.
+- **Diagram centring**: the diagram's SVG frame had a wider margin on the left (base-fret label) and top (o/x markers) than on the right/bottom. Margins are now mirrored so the grid sits in the middle of its box.
+- **Library "In My Chords"**: green (`--owned`, `--owned-soft`) instead of the accent colour, so it does not look like a selection.

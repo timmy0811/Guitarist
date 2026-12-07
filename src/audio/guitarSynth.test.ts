@@ -44,7 +44,17 @@ describe('guitarSynth', () => {
     expect(renderPluck(50, 8000, 0.2)).toEqual(renderPluck(50, 8000, 0.2));
   });
 
-  it('strums 25 ms apart', () => {
-    expect(strumOffsets(3)).toEqual([0, 0.025, 0.05]);
+  it('strums 30 ms apart', () => {
+    expect(strumOffsets(3)).toEqual([0, 0.03, 0.06]);
+  });
+
+  it('has a soft attack: starts at silence and rises over the first milliseconds', () => {
+    const sr = 44100;
+    const data = renderPluck(52, sr);
+    expect(data[0]).toBe(0);
+    const peakIn = (a: number, b: number) =>
+      data.slice(a, b).reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+    const ms = sr / 1000;
+    expect(peakIn(0, 2 * ms)).toBeLessThan(peakIn(15 * ms, 40 * ms));
   });
 });

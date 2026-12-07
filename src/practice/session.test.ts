@@ -133,9 +133,15 @@ describe('session', () => {
     s = run(s, ...beats(3), { type: 'NEXT' });
     expect(s.status).toBe('countIn');
     expect(currentIndex(s)).toBe(0);
+    // The 4th count-in beat still belongs to the count-in.
     s = run(s, ...beats(1, 4, 3));
+    expect(s.status).toBe('countIn');
+    expect(s.countInLeft).toBe(0);
+    // Downbeat of the next bar = beat 1 of the first chord.
+    s = run(s, ...beats(1));
     expect(s.status).toBe('running');
-    s = run(s, ...beats(4));
+    expect(s.beatsOnItem).toBe(1);
+    s = run(s, ...beats(3, 4, 1));
     expect(currentIndex(s)).toBe(0);
     s = run(s, ...beats(1));
     expect(currentIndex(s)).toBe(1);

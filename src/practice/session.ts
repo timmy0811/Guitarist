@@ -151,15 +151,12 @@ export function sessionReducer(s: SessionState, e: SessionEvent): SessionState {
     }
     case 'BEAT': {
       if (s.status === 'countIn') {
-        const left = s.countInLeft - 1;
-        // The beat after the last count-in beat is beat 1 of the first item.
-        return {
-          ...s,
-          countInLeft: left,
-          beatInBar: e.beatInBar,
-          status: left <= 0 ? 'running' : 'countIn',
-          beatsOnItem: 0,
-        };
+        // Every count-in beat is shown ("1 2 3 4"); the beat after the last one – the downbeat of
+        // the next bar – is beat 1 of the first item.
+        if (s.countInLeft > 0) {
+          return { ...s, countInLeft: s.countInLeft - 1, beatInBar: e.beatInBar, beatsOnItem: 0 };
+        }
+        return { ...s, status: 'running', beatInBar: e.beatInBar, beatsOnItem: 1 };
       }
       if (s.status !== 'running') return s;
       const withBeat = { ...s, beatInBar: e.beatInBar };

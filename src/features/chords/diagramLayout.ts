@@ -126,15 +126,18 @@ export function diagramLayout(voicing: Voicing, opts: DiagramOptions = {}): Diag
   let height: number;
   let originX: number;
   let originY: number;
+  // The grid is centred in the frame: the margin for o/x markers and the base-fret label is
+  // repeated on the opposite side, so the diagram sits in the middle of whatever box holds it.
   if (vertical) {
-    originX = mirror ? EDGE + 2 : LABEL_AREA;
+    originX = LABEL_AREA;
     originY = titleH + MARKER_AREA;
-    width = originX + 5 * GAP + (mirror ? LABEL_AREA : EDGE + 2);
-    height = originY + frets * FRET_GAP + EDGE + labelsH;
+    width = originX + 5 * GAP + LABEL_AREA;
+    height = originY + frets * FRET_GAP + Math.max(MARKER_AREA, EDGE + labelsH);
   } else {
-    originX = (mirror ? EDGE + 2 : MARKER_AREA) + labelsH;
-    originY = titleH + EDGE;
-    width = originX + frets * FRET_GAP + (mirror ? MARKER_AREA : EDGE + 2);
+    const side = MARKER_AREA + labelsH;
+    originX = side;
+    originY = titleH + LABEL_AREA;
+    width = originX + frets * FRET_GAP + side;
     height = originY + 5 * GAP + LABEL_AREA;
   }
 

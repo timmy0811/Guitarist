@@ -17,6 +17,9 @@
   --status-learning: #93600f;
   --status-comfortable: #2f6b8a;
   --status-mastered: #286e45;
+  /* "In My Chords" marking on library cards. */
+  --owned: #2f8a55;
+  --owned-soft: #eaf5ee;
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.12);
   --overlay: rgb(0 0 0 / 0.3);
 }
@@ -39,6 +42,8 @@
   --status-learning: #f9e2af;
   --status-comfortable: #89b4fa;
   --status-mastered: #a6e3a1;
+  --owned: #a6e3a1;
+  --owned-soft: #24302d;
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.4);
   --overlay: rgb(17 17 27 / 0.6);
 }

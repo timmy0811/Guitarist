@@ -47,7 +47,7 @@ import { useActions, useStore } from '@/store';
 import { selectChordMap, selectSubstitutes } from '@/store/selectors';
 import { soundingChordName } from '@/theory/capo';
 import { chordLongName } from '@/theory/chordName';
-import { Button, Dialog, EmptyState, IconButton, PageHeader, SegmentedControl } from '@/ui';
+import { Button, cx, Dialog, EmptyState, IconButton, PageHeader, SegmentedControl } from '@/ui';
 import { rememberLastPractice } from './lastPractice';
 import { NoteAnswer } from '@/features/notes/NoteAnswer';
 import styles from './Session.module.css';
@@ -292,6 +292,8 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   const showNext = settings.showNext && nxt !== undefined && items.length > 1;
   const hideNextDiagram = settings.hideNextDiagram || hideDiagrams || isNotes;
   const nextFirst = showNext && !isNotes;
+  /** Before the first chord: never started, or counting in. */
+  const starting = state.status === 'idle' || state.status === 'countIn';
   const hideLabel = hideDiagrams
     ? isNotes
       ? 'Show answers'
@@ -377,51 +379,52 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
 
       {nextFirst && nxt ? (
         // Chord sessions with "show next": the next chord is what the hands prepare for, so it gets
-        // the centre; the chord being played sits smaller on the left.
+        // the centre; the chord being played sits smaller on the left. Before the first chord is
+        // played (not started yet / counting in) nothing is "now": the first chord takes the
+        // centre and the count-in runs above it so the hands can get ready.
         <div className={`${styles.stage} ${styles.stageNextFirst}`}>
-          <CurrentItem
-            item={cur}
-            compact
-            substitutes={cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
-            capo={capo}
-            showAnswer={showCurrent}
-            canReveal={!showCurrent && settings.revealOnTap}
-            onReveal={reveal}
-          />
-          {state.status === 'countIn' ? (
-            <div className={styles.nextBig}>
-              <CountIn total={state.config.countInBeats} left={state.countInLeft} />
-            </div>
+          {starting ? (
+            <div aria-hidden="true" />
           ) : (
-            <section className={styles.nextBig} aria-label="Next">
-              <span className={styles.paneLabel}>Next</span>
-              <span className={styles.name} data-testid="next-name">
-                {itemName(nxt)}
-              </span>
-              {capo > 0 && nxt.kind === 'chord' ? <CapoLine chord={nxt.chord} capo={capo} /> : null}
-              {!hideNextDiagram && nxt.kind === 'chord' ? (
-                <ChordDiagram
-                  className={styles.bigDiagram}
-                  voicing={nxt.voicing}
-                  root={nxt.chord.root}
-                  tuning={nxt.chord.tuning}
-                  label={chordLongName(nxt.chord.root, nxt.chord.type)}
-                  size="xl"
-                  fluid
-                  playable
-                  capo={capo}
-                />
-              ) : null}
-            </section>
+            <CurrentItem
+              item={cur}
+              compact
+              substitutes={cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
+              capo={capo}
+              showAnswer={showCurrent}
+              canReveal={!showCurrent && settings.revealOnTap}
+              onReveal={reveal}
+            />
           )}
+          <BigChord
+            label={starting ? 'First' : 'Next'}
+            item={starting ? cur : nxt}
+            testId={starting ? 'current-name' : 'next-name'}
+            header={
+              starting && state.config.countInBeats > 0 ? (
+                <CountIn
+                  small
+                  total={state.config.countInBeats}
+                  left={state.status === 'countIn' ? state.countInLeft : null}
+                />
+              ) : null
+            }
+            showDiagram={starting ? showCurrent : !hideNextDiagram}
+            capo={capo}
+            substitutes={starting && cur.kind === 'chord' ? substitutesOf(cur.chord.id) : []}
+          />
         </div>
       ) : (
         <div className={`${styles.stage} ${showNext ? '' : styles.stageSingle}`}>
           {
             <CurrentItem
               header={
-                state.status === 'countIn' ? (
-                  <CountIn total={state.config.countInBeats} left={state.countInLeft} />
+                starting && state.config.countInBeats > 0 ? (
+                  <CountIn
+                    total={state.config.countInBeats}
+                    left={state.status === 'countIn' ? state.countInLeft : null}
+                    small={!isNotes}
+                  />
                 ) : null
               }
               item={cur}
@@ -582,16 +585,27 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
   );
 }
 
-/** Count-in bar (FR-PS-09): "1 2 3 4" with the current beat emphasised. */
-function CountIn({ total, left }: { total: number; left: number }) {
-  const beat = Math.max(1, total - left);
+/**
+ * Count-in bar (FR-PS-09): "1 2 3 4" with the current beat emphasised. `left` is null before the
+ * session starts (all numbers dimmed, so the layout does not jump when counting begins).
+ */
+function CountIn({
+  total,
+  left,
+  small = false,
+}: {
+  total: number;
+  left: number | null;
+  small?: boolean;
+}) {
+  const beat = left === null ? 0 : total - left;
   return (
-    <div className={styles.countInWrap}>
+    <div className={styles.countInWrap} data-testid="count-in">
       <span className={styles.paneLabel}>Count-in</span>
       <span className="visually-hidden" aria-live="assertive">
-        {beat}
+        {beat > 0 ? beat : ''}
       </span>
-      <span className={styles.countIn} aria-hidden="true">
+      <span className={cx(styles.countIn, small && styles.countInSmall)} aria-hidden="true">
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className={i + 1 === beat ? styles.countNow : styles.countOther}>
             {i + 1}
@@ -599,6 +613,75 @@ function CountIn({ total, left }: { total: number; left: number }) {
         ))}
       </span>
     </div>
+  );
+}
+
+/** Substitution mode (FR-PS-17): "Or: Cmaj7 · Cadd9", with small diagrams when there is room. */
+function Substitutes({ chords, withDiagrams }: { chords: Chord[]; withDiagrams: boolean }) {
+  if (!chords.length) return null;
+  return (
+    <div className={styles.substitutes} data-testid="substitutes">
+      <span>Or: {chords.map((c) => c.title).join(' · ')}</span>
+      {withDiagrams ? (
+        <span className={styles.substituteDiagrams}>
+          {chords.map((c) => (
+            <ChordDiagram
+              key={c.id}
+              decorative
+              voicing={defaultVoicing(c)}
+              root={c.root}
+              tuning={c.tuning}
+              title={c.title}
+              size="sm"
+            />
+          ))}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** The large centre chord (the next one, or the first one before the session starts). */
+function BigChord({
+  label,
+  item,
+  testId,
+  header,
+  showDiagram,
+  capo,
+  substitutes = [],
+}: {
+  label: string;
+  item: PracticeItem;
+  testId: string;
+  header?: ReactNode;
+  showDiagram: boolean;
+  capo: number;
+  substitutes?: Chord[];
+}) {
+  return (
+    <section className={styles.nextBig} aria-label={label}>
+      {header}
+      <span className={styles.paneLabel}>{label}</span>
+      <span className={styles.name} data-testid={testId}>
+        {itemName(item)}
+      </span>
+      {capo > 0 && item.kind === 'chord' ? <CapoLine chord={item.chord} capo={capo} /> : null}
+      {showDiagram && item.kind === 'chord' ? (
+        <ChordDiagram
+          className={styles.bigDiagram}
+          voicing={item.voicing}
+          root={item.chord.root}
+          tuning={item.chord.tuning}
+          label={chordLongName(item.chord.root, item.chord.type)}
+          size="xl"
+          fluid
+          playable
+          capo={capo}
+        />
+      ) : null}
+      <Substitutes chords={substitutes} withDiagrams={showDiagram} />
+    </section>
   );
 }
 
@@ -658,26 +741,7 @@ function CurrentItem({
             Show diagram (R)
           </Button>
         ) : null}
-        {substitutes.length ? (
-          <div className={styles.substitutes} data-testid="substitutes">
-            <span>Or: {substitutes.map((c) => c.title).join(' · ')}</span>
-            {showAnswer && !compact ? (
-              <span className={styles.substituteDiagrams}>
-                {substitutes.map((c) => (
-                  <ChordDiagram
-                    key={c.id}
-                    decorative
-                    voicing={defaultVoicing(c)}
-                    root={c.root}
-                    tuning={c.tuning}
-                    title={c.title}
-                    size="sm"
-                  />
-                ))}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        <Substitutes chords={substitutes} withDiagrams={showAnswer && !compact} />
       </>
     ) : (
       <>

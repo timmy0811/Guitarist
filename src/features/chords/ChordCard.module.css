@@ -16,12 +16,12 @@
 }
 
 .mine {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--owned-soft);
+  border-color: var(--owned);
 }
 
 .mine:hover {
-  border-color: var(--accent);
+  border-color: var(--owned);
 }
 
 .mine .meta {
@@ -29,7 +29,11 @@
 }
 
 .mine .actions {
-  border-top-color: var(--accent);
+  border-top-color: var(--owned);
+}
+
+.mine .meta svg {
+  color: var(--owned);
 }
 
 .link {

@@ -234,8 +234,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.countIn.countInSmall {
+  font-size: clamp(32px, 5vw, 56px);
+}
+
+.countInWrap + .paneLabel {
+  margin-top: var(--sp-2);
+}
+
 .countNow {
-  color: var(--text);
+  color: var(--accent);
 }
 
 .countOther {
