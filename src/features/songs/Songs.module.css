@@ -121,3 +121,12 @@
   gap: var(--sp-1);
   align-items: center;
 }
+
+.search {
+  max-width: 360px;
+  margin-bottom: var(--sp-4);
+}
+
+.noMatch {
+  color: var(--text-muted);
+}

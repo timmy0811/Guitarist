@@ -14,6 +14,7 @@ import {
   TextInput,
   useToast,
 } from '@/ui';
+import { normalizeForSearch } from '@/theory/notes';
 import styles from './Songs.module.css';
 import { normalizeSongUrl } from './url';
 
@@ -39,7 +40,14 @@ export function SongsPage() {
     actions.deleteSong(item.id);
     toast({ message: `${item.title} deleted.`, action: { label: 'Undo', onClick: actions.undo } });
   };
-  const sorted = useMemo(() => [...songs].sort((a, b) => a.title.localeCompare(b.title)), [songs]);
+  const [query, setQuery] = useState('');
+  const sorted = useMemo(() => {
+    // FR-SONG-06: filter by title (case-insensitive, ♯/♭ typed as #/b).
+    const q = normalizeForSearch(query.trim());
+    return [...songs]
+      .filter((s) => !q || normalizeForSearch(s.title).includes(q))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }, [songs, query]);
 
   const addButton = (
     <Button variant="primary" icon={<Plus {...icon} />} onClick={() => setAdding(true)}>
@@ -53,61 +61,78 @@ export function SongsPage() {
       {songs.length === 0 ? (
         <EmptyState message="No songs yet." action={addButton} />
       ) : (
-        <table className={styles.table} aria-label="Songs">
-          <thead>
-            <tr>
-              <th scope="col">Title</th>
-              <th scope="col">Chords</th>
-              <th scope="col">
-                <span className="visually-hidden">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((s) => (
-              <tr key={s.id}>
-                <td className={styles.titleCell}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    {s.title}
-                    <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="visually-hidden">(opens in a new tab)</span>
-                  </a>
-                </td>
-                <td className={styles.chords}>
-                  {s.chordIds.length ? (
-                    <span className={styles.chordList}>
-                      {s.chordIds.map((id, i) => (
-                        <span
-                          key={`${id}-${i}`}
-                          className={mine.has(id) ? styles.chordMine : styles.chordNew}
-                        >
-                          {title(id)}
-                          {mine.has(id) ? null : (
-                            <span className="visually-hidden"> (not learned)</span>
-                          )}
+        <>
+          <TextInput
+            className={styles.search}
+            label="Search songs"
+            hideLabel
+            type="search"
+            placeholder="Search by title"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {sorted.length === 0 ? (
+            <p className={styles.noMatch} role="status">
+              No song matches “{query.trim()}”.
+            </p>
+          ) : (
+            <table className={styles.table} aria-label="Songs">
+              <thead>
+                <tr>
+                  <th scope="col">Title</th>
+                  <th scope="col">Chords</th>
+                  <th scope="col">
+                    <span className="visually-hidden">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((s) => (
+                  <tr key={s.id}>
+                    <td className={styles.titleCell}>
+                      <a href={s.url} target="_blank" rel="noopener noreferrer">
+                        {s.title}
+                        <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
+                        <span className="visually-hidden">(opens in a new tab)</span>
+                      </a>
+                    </td>
+                    <td className={styles.chords}>
+                      {s.chordIds.length ? (
+                        <span className={styles.chordList}>
+                          {s.chordIds.map((id, i) => (
+                            <span
+                              key={`${id}-${i}`}
+                              className={mine.has(id) ? styles.chordMine : styles.chordNew}
+                            >
+                              {title(id)}
+                              {mine.has(id) ? null : (
+                                <span className="visually-hidden"> (not learned)</span>
+                              )}
+                            </span>
+                          ))}
                         </span>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="muted">–</span>
-                  )}
-                </td>
-                <td className={styles.actionsCell}>
-                  <IconButton
-                    aria-label={`Edit ${s.title}`}
-                    icon={<Pencil {...icon} />}
-                    onClick={() => setEditing(s)}
-                  />
-                  <IconButton
-                    aria-label={`Delete ${s.title}`}
-                    icon={<Trash2 {...icon} />}
-                    onClick={() => remove(s)}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                      ) : (
+                        <span className="muted">–</span>
+                      )}
+                    </td>
+                    <td className={styles.actionsCell}>
+                      <IconButton
+                        aria-label={`Edit ${s.title}`}
+                        icon={<Pencil {...icon} />}
+                        onClick={() => setEditing(s)}
+                      />
+                      <IconButton
+                        aria-label={`Delete ${s.title}`}
+                        icon={<Trash2 {...icon} />}
+                        onClick={() => remove(s)}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
       )}
       {adding ? <SongDialog onClose={() => setAdding(false)} /> : null}
       {editing ? <SongDialog song={editing} onClose={() => setEditing(null)} /> : null}

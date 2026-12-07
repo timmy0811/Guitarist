@@ -166,6 +166,7 @@ export const PracticeSettingsSchema: z.ZodType<PracticeSettings> = z.object({
   chordSoundOnChange: z.boolean(),
   noteSoundOnReveal: z.boolean(),
   selfCheck: z.boolean(),
+  strumPattern: z.string().max(64),
 });
 
 const setBase = {

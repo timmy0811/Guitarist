@@ -99,3 +99,20 @@
   align-items: center;
   gap: var(--sp-2);
 }
+
+.exportRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+
+/* Off-screen, light-themed copy of the diagram for SVG/PNG export. */
+.exportSource {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  background: #ffffff;
+  color: var(--text);
+}

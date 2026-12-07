@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test('grid and compact views of My Chords', async ({ page }) => {
@@ -80,4 +81,29 @@ test('learning status: set in detail and via context menu, filter grid', async (
   await expect(page.getByText('No chords with this status.')).toBeVisible();
   await page.getByRole('button', { name: 'Show all' }).click();
   await expect(grid.getByRole('link')).toHaveCount(2);
+});
+
+test('chord diagram can be saved as SVG and PNG (light colours, with title)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/#/chords/lib%3AC-maj');
+  const [svgDl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'SVG' }).click(),
+  ]);
+  expect(svgDl.suggestedFilename()).toBe('chord-C.svg');
+  const svg = await readFile(await svgDl.path(), 'utf8');
+  expect(svg).toContain('<svg');
+  expect(svg).toContain('>C</text>');
+  expect(svg).toContain('fill="#ffffff"');
+  expect(svg).toContain('rgb(27, 27, 29)'); // light theme text colour even in dark mode
+  expect(svg).not.toContain('class=');
+
+  const [pngDl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'PNG' }).click(),
+  ]);
+  expect(pngDl.suggestedFilename()).toBe('chord-C.png');
+  const png = await readFile(await pngDl.path());
+  expect(png.subarray(1, 4).toString()).toBe('PNG');
+  expect(png.length).toBeGreaterThan(1000);
 });

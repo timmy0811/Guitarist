@@ -1,7 +1,8 @@
 .screen {
   flex: 1;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* top bar, optional progress, stage (fills), optional strumming row, controls */
+  display: flex;
+  flex-direction: column;
   min-height: calc(100vh);
   background: var(--bg);
 }
@@ -56,6 +57,7 @@
 }
 
 .stage {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
   gap: var(--sp-6);
@@ -376,4 +378,39 @@
   display: flex;
   gap: var(--sp-2);
   justify-content: center;
+}
+
+.strum {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-4) var(--sp-4);
+}
+
+.strumSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 36px;
+  padding: var(--sp-1) 0;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+}
+
+.strumStroke {
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.strumCount {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.strumNow {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }

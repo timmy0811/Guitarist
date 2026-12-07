@@ -167,3 +167,31 @@ test('tempo trainer raises the BPM; change warning marks the next chord', async 
   await expect(page.getByTestId('bpm')).toHaveText('65 BPM → 100');
   await expect(page.getByRole('region', { name: 'Next' })).not.toHaveAttribute('data-warn');
 });
+
+test('strumming pattern follows the beat', async ({ page }) => {
+  await page.goto('/#/practice');
+  await page.getByRole('button', { name: 'Settings for All chords random' }).click();
+  const settings = page.getByRole('dialog', { name: 'All chords random' });
+  await settings.getByLabel('Strumming pattern').selectOption({ label: 'Custom…' });
+  await settings.getByRole('textbox', { name: 'Pattern' }).fill('D-DU');
+  await expect(settings.getByText('Use 8 strokes per bar (1–4 bars).')).toBeVisible();
+  await settings.getByRole('textbox', { name: 'Pattern' }).fill('d-du-udu');
+  await settings.getByRole('switch', { name: 'Count-in (one bar)' }).click();
+  await settings.getByRole('button', { name: 'Close' }).last().click();
+
+  await page.goto('/#/chords');
+  await page.getByRole('button', { name: 'Add beginner chords' }).click();
+  await page.goto('/#/practice');
+  await page.getByRole('button', { name: 'Start All chords random' }).click();
+  const strum = page.getByTestId('strum');
+  await expect(strum).toHaveAttribute(
+    'aria-label',
+    'Strumming pattern: down, pause, down, up, pause, up, down, up',
+  );
+  await page.getByRole('button', { name: 'Start' }).click();
+  await beat(page, 1);
+  await expect(strum.locator('[data-active]')).toHaveText(/↓\s*1/);
+  await beat(page, 1);
+  await expect(strum.locator('[data-active]')).toHaveText(/↓\s*2/);
+  await expect(strum.locator('[data-active]')).toHaveText(/↑\s*&/); // half a beat later
+});

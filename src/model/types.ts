@@ -124,6 +124,8 @@ export interface PracticeSettings {
   noteSoundOnReveal: boolean;
   /** FR-NT-10: notes only – "Got it" / "Missed" after the answer is shown. */
   selfCheck: boolean;
+  /** FR-STR-01: chords only – e.g. "D-DU-UDU" (eighths), '' = none. */
+  strumPattern: string;
 }
 
 /** FR-NT-10: self-check results for one note (pitch class). */

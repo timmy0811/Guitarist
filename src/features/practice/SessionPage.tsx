@@ -31,6 +31,7 @@ import { midiAt } from '@/theory/fretboard';
 import { metronome } from '@/audio/metronome';
 import { isMicrophoneSupported, micErrorText, usePitchListener } from '@/audio/microphone';
 import { HEARD_FRAMES, isHeardCorrect } from '@/practice/listen';
+import { currentSlot, parsePattern, slotCounts } from '@/practice/strum';
 import { formatPitchClass, toPitchClass } from '@/theory/notes';
 import { usePauseWhenHidden } from '@/audio/usePauseWhenHidden';
 import { ChordDiagram } from '@/features/chords/ChordDiagram';
@@ -574,6 +575,15 @@ function SessionScreen({ source, resolved }: { source: string; resolved: Resolve
         </div>
       )}
 
+      {!isNotes && settings.strumPattern ? (
+        <StrumRow
+          pattern={settings.strumPattern}
+          beatsPerBar={state.config.beatsPerBar}
+          bar={state.barsStarted - 1}
+          beatInBar={state.status === 'running' ? state.beatInBar : -1}
+          bpm={state.bpm}
+        />
+      ) : null}
       <div className={styles.bottom}>
         <Button
           size="lg"
@@ -925,6 +935,62 @@ function CurrentItem({
       {header}
       {content}
       {footer}
+    </div>
+  );
+}
+
+/**
+ * FR-STR-01: the strumming pattern under the chords. The metronome gives quarter beats; the "&"
+ * is lit half a beat later.
+ */
+function StrumRow({
+  pattern,
+  beatsPerBar,
+  bar,
+  beatInBar,
+  bpm,
+}: {
+  pattern: string;
+  beatsPerBar: number;
+  bar: number;
+  beatInBar: number;
+  bpm: number;
+}) {
+  const strokes = useMemo(() => parsePattern(pattern), [pattern]);
+  const [half, setHalf] = useState<{ beat: string; on: boolean }>({ beat: '', on: false });
+  const beatKey = `${bar}:${beatInBar}`;
+  useEffect(() => {
+    if (beatInBar < 0) return;
+    const id = window.setTimeout(() => setHalf({ beat: beatKey, on: true }), 30_000 / bpm);
+    return () => window.clearTimeout(id);
+  }, [beatKey, beatInBar, bpm]);
+  const active = currentSlot(
+    strokes.length,
+    beatsPerBar,
+    bar,
+    beatInBar,
+    half.beat === beatKey && half.on,
+  );
+  const counts = slotCounts(beatsPerBar);
+  return (
+    <div
+      className={styles.strum}
+      role="img"
+      aria-label={`Strumming pattern: ${strokes
+        .map((s) => (s === 'D' ? 'down' : s === 'U' ? 'up' : 'pause'))
+        .join(', ')}`}
+      data-testid="strum"
+    >
+      {strokes.map((s, i) => (
+        <span
+          key={i}
+          className={cx(styles.strumSlot, i === active && styles.strumNow)}
+          data-active={i === active || undefined}
+        >
+          <span className={styles.strumStroke}>{s === 'D' ? '↓' : s === 'U' ? '↑' : '·'}</span>
+          <span className={styles.strumCount}>{counts[i % counts.length]}</span>
+        </span>
+      ))}
     </div>
   );
 }

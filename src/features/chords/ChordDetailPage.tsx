@@ -1,5 +1,5 @@
-import { Copy, ListPlus, Pencil, Plus, Trash2, Users } from 'lucide-react';
-import { Fragment, useMemo, useState } from 'react';
+import { Copy, Download, ListPlus, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { newId } from '@/model/ids';
 import type { Chord } from '@/model/types';
@@ -26,6 +26,7 @@ import { STATUSES, STATUS_LABEL } from '@/features/status/status';
 import { ChordDiagram } from './ChordDiagram';
 import styles from './ChordDetail.module.css';
 import { defaultVoicing } from './chordUtils';
+import { downloadPng, downloadSvg } from './exportDiagram';
 import { AddToGroupDialog } from '@/features/groups/AddToGroupDialog';
 
 const icon = { size: 16, strokeWidth: 1.75 };
@@ -82,6 +83,7 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
   );
   const [setDialog, setSetDialog] = useState(false);
   const [groupDialog, setGroupDialog] = useState(false);
+  const exportRef = useRef<HTMLDivElement>(null);
   const pinned = defaultVoicing(chord, entry?.voicingId);
   const [shownId, setShownId] = useState(pinned.id);
   const v = chord.voicings.find((x) => x.id === shownId) ?? pinned;
@@ -251,6 +253,47 @@ function Detail({ chord, inMine }: { chord: Chord; inMine: boolean }) {
             <Button icon={<ListPlus {...icon} />} onClick={() => setSetDialog(true)}>
               Add to practice set…
             </Button>
+          </div>
+          <div className={styles.exportRow}>
+            <span className="muted">Save diagram:</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Download {...icon} />}
+              onClick={() => {
+                const svg = exportRef.current?.querySelector('svg');
+                if (svg) downloadSvg(svg, chord.title);
+              }}
+            >
+              SVG
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Download {...icon} />}
+              onClick={() => {
+                const svg = exportRef.current?.querySelector('svg');
+                if (svg) void downloadPng(svg, chord.title);
+              }}
+            >
+              PNG
+            </Button>
+          </div>
+          {/* Light-themed copy with the title, used for the export (FR-DIA-10). */}
+          <div
+            ref={exportRef}
+            data-theme="light"
+            className={styles.exportSource}
+            aria-hidden="true"
+          >
+            <ChordDiagram
+              decorative
+              voicing={v}
+              root={chord.root}
+              tuning={chord.tuning}
+              title={chord.title}
+              size="lg"
+            />
           </div>
         </div>
       </div>

@@ -27,6 +27,7 @@ export function defaultPracticeSettings(): PracticeSettings {
     chordSoundOnChange: false,
     noteSoundOnReveal: false,
     selfCheck: false,
+    strumPattern: '',
   };
 }
 

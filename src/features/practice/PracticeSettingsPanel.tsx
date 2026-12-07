@@ -1,7 +1,9 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { TapTempo } from '@/audio/tapTempo';
 import type { ClickSound, PracticeSettings, SessionLength, TimeSignature } from '@/model/types';
-import { Button, NumberStepper, SegmentedControl, Select, Slider, Toggle } from '@/ui';
+import { beatsPerBar } from '@/practice/session';
+import { normalizePattern, patternError, STRUM_PRESETS } from '@/practice/strum';
+import { Button, NumberStepper, SegmentedControl, Select, Slider, TextInput, Toggle } from '@/ui';
 import styles from './Practice.module.css';
 
 export const MIN_BPM = 30;
@@ -229,6 +231,7 @@ export function PracticeSettingsPanel({
           />
         )}
       </div>
+      {notes ? null : <StrumPatternField settings={settings} onChange={onChange} />}
       <div className={styles.toggles}>
         <Toggle
           label={notes ? 'Show next note' : 'Show next chord'}
@@ -301,4 +304,62 @@ function lengthOf(kind: SessionLength['kind'], current: SessionLength): SessionL
   if (kind === 'unlimited') return { kind };
   if (current.kind === kind) return current;
   return { kind, value: DEFAULT_LIMIT[kind] };
+}
+
+const CUSTOM = 'custom';
+
+/** FR-STR-01: none, a preset, or a custom pattern (D, U, -). */
+function StrumPatternField({
+  settings,
+  onChange,
+}: {
+  settings: PracticeSettings;
+  onChange: (patch: Partial<PracticeSettings>) => void;
+}) {
+  const current = normalizePattern(settings.strumPattern);
+  const preset = STRUM_PRESETS.find((p) => p.pattern === current);
+  const [custom, setCustom] = useState(!preset && current !== '');
+  const [draft, setDraft] = useState(current);
+  const bpb = beatsPerBar(settings.timeSignature);
+  const choice = custom ? CUSTOM : (preset?.pattern ?? '');
+  const error = custom ? patternError(draft, bpb) : null;
+  return (
+    <div className={styles.group}>
+      <Select
+        label="Strumming pattern"
+        value={choice}
+        options={[
+          { value: '', label: 'None' },
+          ...STRUM_PRESETS.filter((p) => patternError(p.pattern, bpb) === null).map((p) => ({
+            value: p.pattern,
+            label: p.label,
+          })),
+          { value: CUSTOM, label: 'Custom…' },
+        ]}
+        onChange={(v) => {
+          if (v === CUSTOM) {
+            setCustom(true);
+            return;
+          }
+          setCustom(false);
+          setDraft(v);
+          onChange({ strumPattern: v });
+        }}
+      />
+      {custom ? (
+        <TextInput
+          label="Pattern"
+          value={draft}
+          placeholder={'D-DU-UDU'}
+          hint="D = down, U = up, - = pause; two per beat."
+          error={error ?? undefined}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (patternError(e.target.value, bpb) === null)
+              onChange({ strumPattern: normalizePattern(e.target.value) });
+          }}
+        />
+      ) : null}
+    </div>
+  );
 }

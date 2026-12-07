@@ -50,3 +50,16 @@ test('add a song with 3 chords, open link, delete', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete Wonderwall' }).click();
   await expect(page.getByText('No songs yet.')).toBeVisible();
 });
+
+test('search filters the song list by title', async ({ page }) => {
+  await page.goto('/#/songs');
+  await addSong(page, 'Wonderwall');
+  await addSong(page, 'Knockin on Heavens Door');
+  const search = page.getByRole('searchbox', { name: 'Search songs' });
+  await search.fill('WONDER');
+  const table = page.getByRole('table', { name: 'Songs' });
+  await expect(table.getByRole('link', { name: /^Wonderwall/ })).toBeVisible();
+  await expect(table.getByRole('link', { name: /^Knockin/ })).toHaveCount(0);
+  await search.fill('xyz');
+  await expect(page.getByText('No song matches “xyz”.')).toBeVisible();
+});
